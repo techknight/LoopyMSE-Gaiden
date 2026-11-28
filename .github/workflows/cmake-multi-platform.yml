@@ -53,7 +53,8 @@ jobs:
         # Update MSYS2 installation through pacman
         #update: # optional
         # After installation and/or update, install additional packages through pacman
-        install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake
+        # (make is named: the toolchain group stopped including it in November 2026)
+        install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake mingw-w64-x86_64-make
         # After installation and/or update, install additional packages through pacboy
         #pacboy: # optional
         # Retrieve and extract base installation from upstream GitHub Releases
