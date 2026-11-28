@@ -5,15 +5,15 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
   phases logged (at vertical blank): 1 (1), 2 (20), 3 (130), 4 (155), 5 (180), 6 (199), 10 (445), 11 (476), 12 (796), 13 (1116), 14 (1376), 15 (1636), 16 (1896), 17 (2276), 18 (2776), 19 (3156), 20 (3656), 21 (4036), 254 (4416)
 
 == Q1: frame period ==
-   1 frame(s):   267,893 cycles =   267,893.0 a frame (59.7253 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
-   1 frame(s):   267,892 cycles =   267,892.0 a frame (59.7256 Hz at 16 MHz), 263.00 lines a frame,   23,423 cycles a frame in vblank
-   1 frame(s):   267,893 cycles =   267,893.0 a frame (59.7253 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
-   1 frame(s):   267,892 cycles =   267,892.0 a frame (59.7256 Hz at 16 MHz), 263.00 lines a frame,   23,423 cycles a frame in vblank
-   8 frame(s): 2,143,125 cycles =   267,890.6 a frame (59.7259 Hz at 16 MHz), 263.00 lines a frame,   23,428 cycles a frame in vblank
-   8 frame(s): 2,143,152 cycles =   267,894.0 a frame (59.7251 Hz at 16 MHz), 263.00 lines a frame,   23,431 cycles a frame in vblank
-  64 frame(s): 17,145,114 cycles =   267,892.4 a frame (59.7255 Hz at 16 MHz), 263.00 lines a frame,   23,430 cycles a frame in vblank
+   1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   1 frame(s):   267,843 cycles =   267,843.0 a frame (59.7365 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   8 frame(s): 2,142,648 cycles =   267,831.0 a frame (59.7392 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   8 frame(s): 2,142,646 cycles =   267,830.8 a frame (59.7392 Hz at 16 MHz), 263.00 lines a frame,   23,421 cycles a frame in vblank
+  64 frame(s): 17,141,099 cycles =   267,829.7 a frame (59.7395 Hz at 16 MHz), 263.00 lines a frame,   23,422 cycles a frame in vblank
   reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
-  => frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
+  => frame period 267,829.7 cycles (+1450 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
 
 == Q2: HCOUNT and VCOUNT ==
 
@@ -21,63 +21,63 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
   12288 samples, about 28 cycles (~9.4 HCOUNT steps) apart
   HCOUNT: 342 distinct values, 000..1FF; widest gap 101 -> 1AC; 0 values seen in 102..1AB
   HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
-  337 forward jumps (max before 101, min after 1AC); 338 wraps (max before 1FF, min after 000)
-    wrap: V 0EC->0EC  H 1F8->001  (28 cycles apart)
-    jump: V 0EC->0ED  H 0FE->1B3  (28 cycles apart)
-    wrap: V 0ED->0ED  H 1FE->007  (28 cycles apart)
-    jump: V 0ED->0EE  H 0FB->1AF  (28 cycles apart)
-    wrap: V 0EE->0EE  H 1FA->003  (28 cycles apart)
-    jump: V 0EE->0EF  H 101->1B5  (28 cycles apart)
-    wrap: V 0EF->0EF  H 1F7->000  (28 cycles apart)
-    jump: V 0EF->1E9  H 0FE->1B2  (28 cycles apart)
-  VCOUNT: 337 changes, 263 distinct values, 2 not +1
+  338 forward jumps (max before 101, min after 1AC); 338 wraps (max before 1FF, min after 000)
+    wrap: V 0EC->0EC  H 1FE->007  (28 cycles apart)
+    jump: V 0EC->0ED  H 0FB->1B0  (28 cycles apart)
+    wrap: V 0ED->0ED  H 1FB->004  (28 cycles apart)
+    jump: V 0ED->0ED  H 0F8->1AC  (28 cycles apart)
+    wrap: V 0EE->0EE  H 1F7->000  (28 cycles apart)
+    jump: V 0EE->0EF  H 0FE->1B2  (28 cycles apart)
+    wrap: V 0EF->0EF  H 1FD->006  (28 cycles apart)
+    jump: V 0EF->1E9  H 0FB->1AF  (28 cycles apart)
+  VCOUNT: 338 changes, 263 distinct values, 2 not +1
     a +1 change came between samples with HCOUNT 0F8-1AC before and 1AD-1B6 after (VCOUNT is read first)
-    VCOUNT 0EF -> 1E9 (HCOUNT 0FE -> 1B2)
-    VCOUNT 0EF -> 1E9 (HCOUNT 1AC -> 1B6)
+    VCOUNT 0EF -> 1E9 (HCOUNT 0FB -> 1AF)
+    VCOUNT 0EF -> 1E9 (HCOUNT 101 -> 1B5)
   VCOUNT runs: 000-0EF, 1E9-1FF
-  line period 1018.63 cycles over 336 lines (min 1008, max 1037); reference 1016.89, old emulator 1013.00
-    sample    28: V 0EC H 0E2 T BDD2 | V 0EC H 0EC T BDEE
-    sample    30: V 0EC H 0F5 T BE0A | V 0EC H 0FE T BE26
-    sample    32: V 0ED H 1B3 T BE42 | V 0ED H 1BC T BE5E
-    sample    34: V 0ED H 1C5 T BE7A | V 0ED H 1CF T BE96
-    sample    36: V 0ED H 1D8 T BEB2 | V 0ED H 1E2 T BECE
-    sample   137: V 0EF H 0E1 T C9BF | V 0EF H 0EB T C9DB
-    sample   139: V 0EF H 0F4 T C9F7 | V 0EF H 0FE T CA13
-    sample   141: V 1E9 H 1B2 T CA2F | V 1E9 H 1BB T CA4B
-    sample   143: V 1E9 H 1C4 T CA67 | V 1E9 H 1CE T CA83
-    sample   145: V 1E9 H 1D7 T CA9F | V 1E9 H 1E1 T CABB
-  => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.6 cycles
+  line period 1018.35 cycles over 337 lines (min 1008, max 1037); reference 1016.89, old emulator 1013.00
+    sample    27: V 0EC H 0DF T 94CB | V 0EC H 0E9 T 94E7
+    sample    29: V 0EC H 0F2 T 9503 | V 0EC H 0FB T 951F
+    sample    31: V 0ED H 1B0 T 953B | V 0ED H 1B9 T 9557
+    sample    33: V 0ED H 1C2 T 9573 | V 0ED H 1CC T 958F
+    sample    35: V 0ED H 1D5 T 95AB | V 0ED H 1DE T 95C7
+    sample   136: V 0EF H 0DF T A0B8 | V 0EF H 0E8 T A0D4
+    sample   138: V 0EF H 0F1 T A0F0 | V 0EF H 0FB T A10C
+    sample   140: V 1E9 H 1AF T A128 | V 1E9 H 1B8 T A144
+    sample   142: V 1E9 H 1C2 T A160 | V 1E9 H 1CB T A17C
+    sample   144: V 1E9 H 1D4 T A198 | V 1E9 H 1DE T A1B4
+  => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
 
 -- 224-line mode --
   12288 samples, about 28 cycles (~9.4 HCOUNT steps) apart
   HCOUNT: 342 distinct values, 000..1FF; widest gap 101 -> 1AC; 0 values seen in 102..1AB
   HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
-  337 forward jumps (max before 101, min after 1AC); 338 wraps (max before 1FF, min after 000)
-    wrap: V 0DC->0DC  H 1FB->004  (28 cycles apart)
+  338 forward jumps (max before 101, min after 1AC); 338 wraps (max before 1FF, min after 000)
+    wrap: V 0DC->0DC  H 1FA->004  (28 cycles apart)
     jump: V 0DC->0DC  H 0F8->1AC  (28 cycles apart)
     wrap: V 0DD->0DD  H 1F7->000  (28 cycles apart)
-    jump: V 0DD->0DE  H 0FE->1B2  (28 cycles apart)
+    jump: V 0DD->0DE  H 0FD->1B2  (28 cycles apart)
     wrap: V 0DE->0DE  H 1FD->006  (28 cycles apart)
     jump: V 0DE->0DF  H 0FA->1AE  (28 cycles apart)
     wrap: V 0DF->0DF  H 1F9->003  (28 cycles apart)
     jump: V 0DF->1D9  H 100->1B4  (28 cycles apart)
-  VCOUNT: 337 changes, 263 distinct values, 2 not +1
-    a +1 change came between samples with HCOUNT 0F8-1AC before and 1AC-1B6 after (VCOUNT is read first)
+  VCOUNT: 338 changes, 263 distinct values, 2 not +1
+    a +1 change came between samples with HCOUNT 0F8-1AC before and 1AC-1B5 after (VCOUNT is read first)
     VCOUNT 0DF -> 1D9 (HCOUNT 100 -> 1B4)
-    VCOUNT 0DF -> 1D9 (HCOUNT 0FB -> 1AF)
+    VCOUNT 0DF -> 1D9 (HCOUNT 0FD -> 1B1)
   VCOUNT runs: 000-0DF, 1D9-1FF
-  line period 1018.55 cycles over 336 lines (min 1008, max 1037); reference 1016.89, old emulator 1013.00
-    sample    27: V 0DC H 0DC T B3E9 | V 0DC H 0E5 T B405
-    sample    29: V 0DC H 0EF T B421 | V 0DC H 0F8 T B43D
-    sample    31: V 0DC H 1AC T B459 | V 0DD H 1B5 T B475
-    sample    33: V 0DD H 1BF T B491 | V 0DD H 1C8 T B4AD
-    sample    35: V 0DD H 1D2 T B4C9 | V 0DD H 1DB T B4E5
-    sample   137: V 0DF H 0E4 T BFF2 | V 0DF H 0EE T C00E
-    sample   139: V 0DF H 0F7 T C02A | V 0DF H 100 T C046
-    sample   141: V 1D9 H 1B4 T C062 | V 1D9 H 1BE T C07E
-    sample   143: V 1D9 H 1C7 T C09A | V 1D9 H 1D1 T C0B6
-    sample   145: V 1D9 H 1DA T C0D2 | V 1D9 H 1E3 T C0EE
-  => 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.5 cycles
+  line period 1018.35 cycles over 337 lines (min 1008, max 1037); reference 1016.89, old emulator 1013.00
+    sample    28: V 0DC H 0DB T 7F36 | V 0DC H 0E5 T 7F52
+    sample    30: V 0DC H 0EE T 7F6E | V 0DC H 0F8 T 7F8A
+    sample    32: V 0DC H 1AC T 7FA6 | V 0DD H 1B5 T 7FC2
+    sample    34: V 0DD H 1BE T 7FDE | V 0DD H 1C8 T 7FFA
+    sample    36: V 0DD H 1D1 T 8016 | V 0DD H 1DB T 8032
+    sample   138: V 0DF H 0E4 T 8B3F | V 0DF H 0ED T 8B5B
+    sample   140: V 0DF H 0F7 T 8B77 | V 0DF H 100 T 8B93
+    sample   142: V 1D9 H 1B4 T 8BAF | V 1D9 H 1BE T 8BCB
+    sample   144: V 1D9 H 1C7 T 8BE7 | V 1D9 H 1D1 T 8C03
+    sample   146: V 1D9 H 1DA T 8C1F | V 1D9 H 1E3 T 8C3B
+  => 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
 
 == Q3: fetch and memory access costs ==
   BCR 9000  WCR1 B9FD  WCR2 B9B9  WCR3 A800  DCR 5D00  PCR 0000  RCR 5A80
@@ -135,37 +135,37 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
-  test 2: palette write, bar 1's entry (on screen); 45,584 accesses a frame
+  test 2: palette write, bar 1's entry (on screen); 45,568 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   143 pixels differ in 4 of 4 frames (most 38 in one), first at x=0: 7C00 -> 7FFF
-    line 190:   143 pixels differ in 4 of 4 frames (most 38 in one), first at x=5: 63F8 -> 7FFF
-    line 211:    33 pixels differ in 4 of 4 frames (most 10 in one), first at x=24: 7E84 -> 7FFF
-  test 3: palette write, entry 255 (not on screen); 45,584 accesses a frame
+    line 120:   144 pixels differ in 4 of 4 frames (most 38 in one), first at x=2: 7C00 -> 7FFF
+    line 190:   154 pixels differ in 4 of 4 frames (most 40 in one), first at x=4: 338C -> 7FFF
+    line 211:    25 pixels differ in 4 of 4 frames (most 7 in one), first at x=30: 7F8C -> 7FFF
+  test 3: palette write, entry 255 (not on screen); 45,568 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   142 pixels differ in 4 of 4 frames (most 37 in one), first at x=0: 7C00 -> 7FFF
-    line 190:   143 pixels differ in 4 of 4 frames (most 40 in one), first at x=3: 1A86 -> 7FFF
-    line 211:    33 pixels differ in 4 of 4 frames (most 10 in one), first at x=30: 7F8C -> 7FFF
-  test 4: palette read, bar 1's entry; 35,880 accesses a frame
+    line 120:   152 pixels differ in 4 of 4 frames (most 39 in one), first at x=0: 7C00 -> 7FFF
+    line 190:   143 pixels differ in 4 of 4 frames (most 37 in one), first at x=2: 63F8 -> 7FFF
+    line 211:    25 pixels differ in 4 of 4 frames (most 7 in one), first at x=30: 7F8C -> 7FFF
+  test 4: palette read, bar 1's entry; 35,872 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   395 pixels differ in 4 of 4 frames (most 99 in one), first at x=32: 03E0 -> 7C00
-    line 190:   450 pixels differ in 4 of 4 frames (most 113 in one), first at x=1: 338C -> 7C00
-    line 211:   117 pixels differ in 4 of 4 frames (most 30 in one), first at x=24: 7E84 -> 7C00
-  test 5: OAM write, sprite 127 (parked); 45,584 accesses a frame
+    line 120:   396 pixels differ in 4 of 4 frames (most 99 in one), first at x=32: 03E0 -> 7C00
+    line 190:   449 pixels differ in 4 of 4 frames (most 113 in one), first at x=4: 338C -> 7C00
+    line 211:   110 pixels differ in 4 of 4 frames (most 30 in one), first at x=25: 7F8C -> 7C00
+  test 5: OAM write, sprite 127 (parked); 45,568 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 211:   160 pixels differ in 4 of 4 frames (most 48 in one), first at x=24: 7E84 -> 088A
-  test 6: tile VRAM read; 27,432 accesses a frame
-    line  60:   140 pixels differ in 4 of 4 frames (most 40 in one), first at x=40: 088A -> 0000
+    line 211:   136 pixels differ in 4 of 4 frames (most 40 in one), first at x=24: 7E84 -> 088A
+  test 6: tile VRAM read; 27,424 accesses a frame
+    line  60:   180 pixels differ in 4 of 4 frames (most 52 in one), first at x=16: 088A -> 0000
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 190:   792 pixels differ in 4 of 4 frames (most 216 in one), first at x=0: 1A86 -> 088A
-    line 211:   184 pixels differ in 4 of 4 frames (most 52 in one), first at x=28: 7FF8 -> 0000
-  test 7: tile VRAM write; 33,432 accesses a frame
-    line  60:   176 pixels differ in 4 of 4 frames (most 56 in one), first at x=16: 088A -> 0000
+    line 190:   800 pixels differ in 4 of 4 frames (most 224 in one), first at x=0: 1A86 -> 088A
+    line 211:   156 pixels differ in 4 of 4 frames (most 44 in one), first at x=16: 088A -> 0000
+  test 7: tile VRAM write; 33,424 accesses a frame
+    line  60:   164 pixels differ in 4 of 4 frames (most 52 in one), first at x=0: 088A -> 0000
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 190:   488 pixels differ in 4 of 4 frames (most 136 in one), first at x=48: 1A86 -> 088A
-    line 211:   108 pixels differ in 4 of 4 frames (most 28 in one), first at x=32: 088A -> 0000
-  => the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 319 pixels; test 3 (palette write, entry 255 (not on screen)): 318 pixels; test 4 (palette read, bar 1's entry): 962 pixels; test 5 (OAM write, sprite 127 (parked)): 160 pixels; test 6 (tile VRAM read): 1116 pixels; test 7 (tile VRAM write): 772 pixels
+    line 190:   432 pixels differ in 4 of 4 frames (most 120 in one), first at x=0: 1A86 -> 0000
+    line 211:   136 pixels differ in 4 of 4 frames (most 40 in one), first at x=52: 7E84 -> 0000
+  => the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 323 pixels; test 3 (palette write, entry 255 (not on screen)): 320 pixels; test 4 (palette read, bar 1's entry): 955 pixels; test 5 (OAM write, sprite 127 (parked)): 136 pixels; test 6 (tile VRAM read): 1136 pixels; test 7 (tile VRAM write): 732 pixels
 
 == Q5: the XN-110 mouse ==
   detection (pad and mouse scan): 0x010 bit 15 on 30 of 30 frames; last 010 D0D0 012 D0D0 014 D0D0
@@ -226,14 +226,14 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
   => no counts accumulate with the pad scan also armed (the emulator's model)
 
 == verdicts ==
-  Q1: frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
-  Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.6 cycles
-  Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.5 cycles
+  Q1: frame period 267,829.7 cycles (+1450 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
+  Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
   Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)
   Q3: open-row work RAM write 2.50 cycles (reference 1, model 2)
   Q3: open-row work RAM read 1.50 cycles (reference and model: 1)
   Q3: fetch per instruction: on-chip 1.00, work RAM 1.00, cartridge ROM 3.00 cycles
-  Q4: the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 319 pixels; test 3 (palette write, entry 255 (not on screen)): 318 pixels; test 4 (palette read, bar 1's entry): 962 pixels; test 5 (OAM write, sprite 127 (parked)): 160 pixels; test 6 (tile VRAM read): 1116 pixels; test 7 (tile VRAM write): 772 pixels
+  Q4: the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 323 pixels; test 3 (palette write, entry 255 (not on screen)): 320 pixels; test 4 (palette read, bar 1's entry): 955 pixels; test 5 (OAM write, sprite 127 (parked)): 136 pixels; test 6 (tile VRAM read): 1136 pixels; test 7 (tile VRAM write): 732 pixels
   Q5: controller bytes stay still while the mouse is idle (the reference: raw gray code, changes only with motion); bit 7 set in all six bytes (reference)
   Q5: left button clears bit 4 of the controller bytes, 012 too (reference)
   Q5: mouse counters SATURATE at +2047/-2048 (reference)
@@ -242,71 +242,71 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
 == all records ==
      0  type 01 sub   1  0000 0001 0000 0000 0000 0000 0000
      1  type 01 sub   2  0000 0014 0000 0000 0000 0000 0000
-     2  type 20 sub   1  0004 1675 0000 5B80 0107 0000 0000
-     3  type 20 sub   1  0004 1674 0000 5B7F 0107 0001 0000
-     4  type 20 sub   1  0004 1675 0000 5B80 0107 0002 0000
-     5  type 20 sub   1  0004 1674 0000 5B7F 0107 0003 0000
-     6  type 20 sub   8  0020 B395 0002 DC1F 0838 0004 0000
-     7  type 20 sub   8  0020 B3B0 0002 DC3A 0838 0005 0000
-     8  type 20 sub  64  0105 9D1A 0016 E183 41C0 0006 0000
+     2  type 20 sub   1  0004 162A 0000 5B80 0107 0000 0000
+     3  type 20 sub   1  0004 1643 0000 5B80 0107 0001 0000
+     4  type 20 sub   1  0004 162A 0000 5B80 0107 0002 0000
+     5  type 20 sub   1  0004 162A 0000 5B80 0107 0003 0000
+     6  type 20 sub   8  0020 B1B8 0002 DC04 0838 0004 0000
+     7  type 20 sub   8  0020 B1B6 0002 DBE9 0838 0005 0000
+     8  type 20 sub  64  0105 8D6B 0016 DF67 41C0 0006 0000
      9  type 01 sub   3  0000 0082 0000 0000 0000 0000 0000
-    10  type 33 sub 240  0002 00EC 00EC 01F8 0001 001C 0000
-    11  type 33 sub 240  0001 00EC 00ED 00FE 01B3 001C 0000
-    12  type 33 sub 240  0002 00ED 00ED 01FE 0007 001C 0000
-    13  type 33 sub 240  0001 00ED 00EE 00FB 01AF 001C 0000
-    14  type 33 sub 240  0002 00EE 00EE 01FA 0003 001C 0000
-    15  type 33 sub 240  0001 00EE 00EF 0101 01B5 001C 0000
-    16  type 33 sub 240  0002 00EF 00EF 01F7 0000 001C 0000
-    17  type 33 sub 240  0001 00EF 01E9 00FE 01B2 001C 0000
-    18  type 35 sub 240  00EF 01E9 00FE 01B2 0000 0000 0000
-    19  type 35 sub 240  00EF 01E9 01AC 01B6 0000 0000 0000
+    10  type 33 sub 240  0002 00EC 00EC 01FE 0007 001C 0000
+    11  type 33 sub 240  0001 00EC 00ED 00FB 01B0 001C 0000
+    12  type 33 sub 240  0002 00ED 00ED 01FB 0004 001C 0000
+    13  type 33 sub 240  0001 00ED 00ED 00F8 01AC 001C 0000
+    14  type 33 sub 240  0002 00EE 00EE 01F7 0000 001C 0000
+    15  type 33 sub 240  0001 00EE 00EF 00FE 01B2 001C 0000
+    16  type 33 sub 240  0002 00EF 00EF 01FD 0006 001C 0000
+    17  type 33 sub 240  0001 00EF 01E9 00FB 01AF 001C 0000
+    18  type 35 sub 240  00EF 01E9 00FB 01AF 0000 0000 0000
+    19  type 35 sub 240  00EF 01E9 0101 01B5 0000 0000 0000
     20  type 30 sub 240  3000 0156 0000 01FF 0101 01AC 0000
     21  type 31 sub 240  0000 0101 0102 0000 0000 0000 0000
     22  type 31 sub 240  01AC 01FF 0054 0000 0000 0000 0000
-    23  type 32 sub 240  0151 0101 01AC 0152 01FF 0000 0000
-    24  type 34 sub 240  0151 00F8 01AC 01AD 01B6 0107 0002
+    23  type 32 sub 240  0152 0101 01AC 0152 01FF 0000 0000
+    24  type 34 sub 240  0152 00F8 01AC 01AD 01B6 0107 0002
     25  type 36 sub 240  0000 00EF 00F0 0000 0000 0000 0000
     26  type 36 sub 240  01E9 01FF 0017 0000 0000 0000 0000
-    27  type 37 sub 240  0150 0005 38F4 03F0 040D 0000 0000
-    28  type 38 sub 240  001C 00EC 00E2 BDD2 00EC 00EC BDEE
-    29  type 38 sub 240  001E 00EC 00F5 BE0A 00EC 00FE BE26
-    30  type 38 sub 240  0020 00ED 01B3 BE42 00ED 01BC BE5E
-    31  type 38 sub 240  0022 00ED 01C5 BE7A 00ED 01CF BE96
-    32  type 38 sub 240  0024 00ED 01D8 BEB2 00ED 01E2 BECE
-    33  type 38 sub 240  0089 00EF 00E1 C9BF 00EF 00EB C9DB
-    34  type 38 sub 240  008B 00EF 00F4 C9F7 00EF 00FE CA13
-    35  type 38 sub 240  008D 01E9 01B2 CA2F 01E9 01BB CA4B
-    36  type 38 sub 240  008F 01E9 01C4 CA67 01E9 01CE CA83
-    37  type 38 sub 240  0091 01E9 01D7 CA9F 01E9 01E1 CABB
+    27  type 37 sub 240  0151 0005 3C90 03F0 040D 0000 0000
+    28  type 38 sub 240  001B 00EC 00DF 94CB 00EC 00E9 94E7
+    29  type 38 sub 240  001D 00EC 00F2 9503 00EC 00FB 951F
+    30  type 38 sub 240  001F 00ED 01B0 953B 00ED 01B9 9557
+    31  type 38 sub 240  0021 00ED 01C2 9573 00ED 01CC 958F
+    32  type 38 sub 240  0023 00ED 01D5 95AB 00ED 01DE 95C7
+    33  type 38 sub 240  0088 00EF 00DF A0B8 00EF 00E8 A0D4
+    34  type 38 sub 240  008A 00EF 00F1 A0F0 00EF 00FB A10C
+    35  type 38 sub 240  008C 01E9 01AF A128 01E9 01B8 A144
+    36  type 38 sub 240  008E 01E9 01C2 A160 01E9 01CB A17C
+    37  type 38 sub 240  0090 01E9 01D4 A198 01E9 01DE A1B4
     38  type 01 sub   4  0000 009B 0000 0000 0000 0000 0000
-    39  type 33 sub 224  0002 00DC 00DC 01FB 0004 001C 0000
+    39  type 33 sub 224  0002 00DC 00DC 01FA 0004 001C 0000
     40  type 33 sub 224  0001 00DC 00DC 00F8 01AC 001C 0000
     41  type 33 sub 224  0002 00DD 00DD 01F7 0000 001C 0000
-    42  type 33 sub 224  0001 00DD 00DE 00FE 01B2 001C 0000
+    42  type 33 sub 224  0001 00DD 00DE 00FD 01B2 001C 0000
     43  type 33 sub 224  0002 00DE 00DE 01FD 0006 001C 0000
     44  type 33 sub 224  0001 00DE 00DF 00FA 01AE 001C 0000
     45  type 33 sub 224  0002 00DF 00DF 01F9 0003 001C 0000
     46  type 33 sub 224  0001 00DF 01D9 0100 01B4 001C 0000
     47  type 35 sub 224  00DF 01D9 0100 01B4 0000 0000 0000
-    48  type 35 sub 224  00DF 01D9 00FB 01AF 0000 0000 0000
+    48  type 35 sub 224  00DF 01D9 00FD 01B1 0000 0000 0000
     49  type 30 sub 224  3000 0156 0000 01FF 0101 01AC 0000
     50  type 31 sub 224  0000 0101 0102 0000 0000 0000 0000
     51  type 31 sub 224  01AC 01FF 0054 0000 0000 0000 0000
-    52  type 32 sub 224  0151 0101 01AC 0152 01FF 0000 0000
-    53  type 34 sub 224  0151 00F8 01AC 01AC 01B6 0107 0002
+    52  type 32 sub 224  0152 0101 01AC 0152 01FF 0000 0000
+    53  type 34 sub 224  0152 00F8 01AC 01AC 01B5 0107 0002
     54  type 36 sub 224  0000 00DF 00E0 0000 0000 0000 0000
     55  type 36 sub 224  01D9 01FF 0027 0000 0000 0000 0000
-    56  type 37 sub 224  0150 0005 38D8 03F0 040D 0000 0000
-    57  type 38 sub 224  001B 00DC 00DC B3E9 00DC 00E5 B405
-    58  type 38 sub 224  001D 00DC 00EF B421 00DC 00F8 B43D
-    59  type 38 sub 224  001F 00DC 01AC B459 00DD 01B5 B475
-    60  type 38 sub 224  0021 00DD 01BF B491 00DD 01C8 B4AD
-    61  type 38 sub 224  0023 00DD 01D2 B4C9 00DD 01DB B4E5
-    62  type 38 sub 224  0089 00DF 00E4 BFF2 00DF 00EE C00E
-    63  type 38 sub 224  008B 00DF 00F7 C02A 00DF 0100 C046
-    64  type 38 sub 224  008D 01D9 01B4 C062 01D9 01BE C07E
-    65  type 38 sub 224  008F 01D9 01C7 C09A 01D9 01D1 C0B6
-    66  type 38 sub 224  0091 01D9 01DA C0D2 01D9 01E3 C0EE
+    56  type 37 sub 224  0151 0005 3C90 03F0 040D 0000 0000
+    57  type 38 sub 224  001C 00DC 00DB 7F36 00DC 00E5 7F52
+    58  type 38 sub 224  001E 00DC 00EE 7F6E 00DC 00F8 7F8A
+    59  type 38 sub 224  0020 00DC 01AC 7FA6 00DD 01B5 7FC2
+    60  type 38 sub 224  0022 00DD 01BE 7FDE 00DD 01C8 7FFA
+    61  type 38 sub 224  0024 00DD 01D1 8016 00DD 01DB 8032
+    62  type 38 sub 224  008A 00DF 00E4 8B3F 00DF 00ED 8B5B
+    63  type 38 sub 224  008C 00DF 00F7 8B77 00DF 0100 8B93
+    64  type 38 sub 224  008E 01D9 01B4 8BAF 01D9 01BE 8BCB
+    65  type 38 sub 224  0090 01D9 01C7 8BE7 01D9 01D1 8C03
+    66  type 38 sub 224  0092 01D9 01DA 8C1F 01D9 01E3 8C3B
     67  type 01 sub   5  0000 00B4 0000 0000 0000 0000 0000
     68  type 10 sub   0  9000 B9FD B9B9 A800 5D00 0000 5A80
     69  type 10 sub   1  A508 6900 967A 003A 0000 FFC0 0000
@@ -337,37 +337,37 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
     94  type 62 sub 190  1A86 1A86 1A86 1A86 1A86 1A86 1A86
     95  type 60 sub   1  00D3 0000 0000 0000 FFFF 0000 0000
     96  type 62 sub 211  088A 088A 7E84 7FF8 088A 088A 088A
-    97  type 61 sub   1  339D 0000 0000 0000 0000 0000 0000
+    97  type 61 sub   1  3399 0000 0000 0000 0000 0000 0000
     98  type 60 sub   2  003C 0000 0000 0000 FFFF 0000 0000
-    99  type 60 sub   2  0078 0004 008F 0026 0000 7C00 7FFF
-   100  type 60 sub   2  00BE 0004 008F 0026 0005 63F8 7FFF
-   101  type 60 sub   2  00D3 0004 0021 000A 0018 7E84 7FFF
-   102  type 61 sub   2  1642 0001 0C05 1022 0000 0000 0000
+    99  type 60 sub   2  0078 0004 0090 0026 0002 7C00 7FFF
+   100  type 60 sub   2  00BE 0004 009A 0028 0004 338C 7FFF
+   101  type 60 sub   2  00D3 0004 0019 0007 001E 7F8C 7FFF
+   102  type 61 sub   2  1640 0001 0C05 1022 0000 0000 0000
    103  type 60 sub   3  003C 0000 0000 0000 FFFF 0000 0000
-   104  type 60 sub   3  0078 0004 008E 0025 0000 7C00 7FFF
-   105  type 60 sub   3  00BE 0004 008F 0028 0003 1A86 7FFF
-   106  type 60 sub   3  00D3 0004 0021 000A 001E 7F8C 7FFF
-   107  type 61 sub   3  1642 0001 0C05 11FE 0000 0000 0000
+   104  type 60 sub   3  0078 0004 0098 0027 0000 7C00 7FFF
+   105  type 60 sub   3  00BE 0004 008F 0025 0002 63F8 7FFF
+   106  type 60 sub   3  00D3 0004 0019 0007 001E 7F8C 7FFF
+   107  type 61 sub   3  1640 0001 0C05 11FE 0000 0000 0000
    108  type 60 sub   4  003C 0000 0000 0000 FFFF 0000 0000
-   109  type 60 sub   4  0078 0004 018B 0063 0020 03E0 7C00
-   110  type 60 sub   4  00BE 0004 01C2 0071 0001 338C 7C00
-   111  type 60 sub   4  00D3 0004 0075 001E 0018 7E84 7C00
-   112  type 61 sub   4  1185 0002 0C05 1022 0000 0000 0000
+   109  type 60 sub   4  0078 0004 018C 0063 0020 03E0 7C00
+   110  type 60 sub   4  00BE 0004 01C1 0071 0004 338C 7C00
+   111  type 60 sub   4  00D3 0004 006E 001E 0019 7F8C 7C00
+   112  type 61 sub   4  1184 0002 0C05 1022 0000 0000 0000
    113  type 60 sub   5  003C 0000 0000 0000 FFFF 0000 0000
    114  type 60 sub   5  0078 0000 0000 0000 FFFF 0000 0000
    115  type 60 sub   5  00BE 0000 0000 0000 FFFF 0000 0000
-   116  type 60 sub   5  00D3 0004 00A0 0030 0018 7E84 088A
-   117  type 61 sub   5  1642 0001 0C05 01FE 0000 0000 0000
-   118  type 60 sub   6  003C 0004 008C 0028 0028 088A 0000
+   116  type 60 sub   5  00D3 0004 0088 0028 0018 7E84 088A
+   117  type 61 sub   5  1640 0001 0C05 01FE 0000 0000 0000
+   118  type 60 sub   6  003C 0004 00B4 0034 0010 088A 0000
    119  type 60 sub   6  0078 0000 0000 0000 FFFF 0000 0000
-   120  type 60 sub   6  00BE 0004 0318 00D8 0000 1A86 088A
-   121  type 60 sub   6  00D3 0004 00B8 0034 001C 7FF8 0000
-   122  type 61 sub   6  0D65 0002 0C04 FFFE 0000 0000 0000
-   123  type 60 sub   7  003C 0004 00B0 0038 0010 088A 0000
+   120  type 60 sub   6  00BE 0004 0320 00E0 0000 1A86 088A
+   121  type 60 sub   6  00D3 0004 009C 002C 0010 088A 0000
+   122  type 61 sub   6  0D64 0002 0C04 FFFE 0000 0000 0000
+   123  type 60 sub   7  003C 0004 00A4 0034 0000 088A 0000
    124  type 60 sub   7  0078 0000 0000 0000 FFFF 0000 0000
-   125  type 60 sub   7  00BE 0004 01E8 0088 0030 1A86 088A
-   126  type 60 sub   7  00D3 0004 006C 001C 0020 088A 0000
-   127  type 61 sub   7  1053 0001 0C04 FFFE 0000 0000 0000
+   125  type 60 sub   7  00BE 0004 01B0 0078 0000 1A86 0000
+   126  type 60 sub   7  00D3 0004 0088 0028 0034 7E84 0000
+   127  type 61 sub   7  1052 0001 0C04 FFFE 0000 0000 0000
    128  type 01 sub  10  0000 01BD 0000 0000 0000 0000 0000
    129  type 50 sub   0  0001 D0D0 D0D0 D0D0 0001 001E 0000
    130  type 01 sub  11  0000 01DC 0000 0000 0000 0000 0000

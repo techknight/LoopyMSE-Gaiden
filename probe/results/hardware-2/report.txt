@@ -1,0 +1,318 @@
+results\hardware-2\LoopyProbe.sav: LoopyProbe log v1, 131 records
+  built Nov 16 2026 12:22:27; phase reached: 254 (done), step 0x00 (working)
+  flags: done, a CPU exception stopped the run
+  EXCEPTION: illegal instruction at PC 0E003636, SR 000001F1
+  (after the run had finished, so the results are complete: most likely the console being switched off at ALL DONE)
+  WCR3 at boot: A800; vertical blanks counted at the last phase change: 1870
+  phases logged (at vertical blank): 1 (1), 2 (306), 3 (477), 4 (595), 5 (701), 6 (807), 10 (1743), 254 (1870)
+
+== Q1: frame period ==
+   1 frame(s):   267,780 cycles =   267,780.0 a frame (59.7505 Hz at 16 MHz), 263.00 lines a frame,   23,413 cycles a frame in vblank
+   1 frame(s):   267,756 cycles =   267,756.0 a frame (59.7559 Hz at 16 MHz), 263.00 lines a frame,   23,413 cycles a frame in vblank
+   1 frame(s):   267,780 cycles =   267,780.0 a frame (59.7505 Hz at 16 MHz), 263.00 lines a frame,   23,413 cycles a frame in vblank
+   1 frame(s):   267,756 cycles =   267,756.0 a frame (59.7559 Hz at 16 MHz), 263.00 lines a frame,   23,413 cycles a frame in vblank
+   8 frame(s): 2,142,135 cycles =   267,766.9 a frame (59.7535 Hz at 16 MHz), 263.00 lines a frame,   23,415 cycles a frame in vblank
+   8 frame(s): 2,142,137 cycles =   267,767.1 a frame (59.7534 Hz at 16 MHz), 263.00 lines a frame,   23,418 cycles a frame in vblank
+  64 frame(s): 17,137,111 cycles =   267,767.4 a frame (59.7534 Hz at 16 MHz), 263.00 lines a frame,   23,418 cycles a frame in vblank
+  reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
+  => frame period 267,767.4 cycles (+1217 ppm from the reference), 263.00 lines: like the consoles measured so far (267,892.4, 267,767.4; +0.12% to +0.17% from the reference)
+
+== Q2: HCOUNT and VCOUNT ==
+
+-- 240-line mode --
+  12288 samples, about 29 cycles (~9.7 HCOUNT steps) apart
+  HCOUNT: 342 distinct values, 000..1FF; widest gap 101 -> 1AC; 0 values seen in 102..1AB
+  HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
+  353 forward jumps (max before 101, min after 1AC); 354 wraps (max before 1FF, min after 000)
+    wrap: V 0EC->0EC  H 1FD->006  (29 cycles apart)
+    jump: V 0EC->0ED  H 0FC->1B0  (29 cycles apart)
+    wrap: V 0ED->0ED  H 1FF->008  (29 cycles apart)
+    jump: V 0ED->0EE  H 0FD->1B2  (29 cycles apart)
+    wrap: V 0EE->0EE  H 1F7->000  (29 cycles apart)
+    jump: V 0EE->0EF  H 0FF->1B5  (33 cycles apart)
+    wrap: V 0EF->0EF  H 1F9->003  (29 cycles apart)
+    jump: V 0EF->1E9  H 0F8->1AD  (30 cycles apart)
+  VCOUNT: 353 changes, 263 distinct values, 2 not +1
+    a +1 change came between samples with HCOUNT 0F7-1AD before and 1AD-1B7 after (VCOUNT is read first)
+    VCOUNT 0EF -> 1E9 (HCOUNT 0F8 -> 1AD)
+    VCOUNT 0EF -> 1E9 (HCOUNT 1AC -> 1B6)
+  VCOUNT runs: 000-0EF, 1E9-1FF
+  line period 1018.14 cycles over 352 lines (min 993, max 1028); reference 1016.89, old emulator 1013.00
+    sample    27: V 0EC H 0DF T D917 | V 0EC H 0E8 T D934
+    sample    29: V 0EC H 0F2 T D951 | V 0EC H 0FC T D96E
+    sample    31: V 0ED H 1B0 T D98B | V 0ED H 1BA T D9A8
+    sample    33: V 0ED H 1C4 T D9C5 | V 0ED H 1CD T D9E2
+    sample    35: V 0ED H 1D7 T DA00 | V 0ED H 1E1 T DA1D
+    sample   131: V 0EF H 0DB T E4FB | V 0EF H 0E5 T E518
+    sample   133: V 0EF H 0EE T E535 | V 0EF H 0F8 T E552
+    sample   135: V 1E9 H 1AD T E570 | V 1E9 H 1B7 T E58D
+    sample   137: V 1E9 H 1C0 T E5AA | V 1E9 H 1CA T E5C7
+    sample   139: V 1E9 H 1D4 T E5E4 | V 1E9 H 1DE T E601
+  => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.1 cycles
+
+-- 224-line mode --
+  12288 samples, about 29 cycles (~9.7 HCOUNT steps) apart
+  HCOUNT: 342 distinct values, 000..1FF; widest gap 101 -> 1AC; 0 values seen in 102..1AB
+  HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
+  353 forward jumps (max before 101, min after 1AC); 354 wraps (max before 1FF, min after 000)
+    wrap: V 0DC->0DC  H 1FF->008  (29 cycles apart)
+    jump: V 0DC->0DD  H 0FE->1B2  (29 cycles apart)
+    wrap: V 0DD->0DD  H 1F8->002  (29 cycles apart)
+    jump: V 0DD->0DE  H 100->1B5  (29 cycles apart)
+    wrap: V 0DE->0DE  H 1F9->003  (29 cycles apart)
+    jump: V 0DE->0DE  H 0F8->1AD  (29 cycles apart)
+    wrap: V 0DF->0DF  H 1FB->005  (29 cycles apart)
+    jump: V 0DF->1D9  H 0FA->1B0  (33 cycles apart)
+  VCOUNT: 353 changes, 263 distinct values, 2 not +1
+    a +1 change came between samples with HCOUNT 0F7-1AD before and 1AD-1B7 after (VCOUNT is read first)
+    VCOUNT 0DF -> 1D9 (HCOUNT 0FA -> 1B0)
+    VCOUNT 0DF -> 1D9 (HCOUNT 0FA -> 1AE)
+  VCOUNT runs: 000-0DF, 1D9-1FF
+  line period 1018.15 cycles over 352 lines (min 994, max 1028); reference 1016.89, old emulator 1013.00
+    sample    26: V 0DC H 0E1 T 9C6A | V 0DC H 0EA T 9C87
+    sample    28: V 0DC H 0F4 T 9CA4 | V 0DC H 0FE T 9CC1
+    sample    30: V 0DD H 1B2 T 9CDE | V 0DD H 1BC T 9CFB
+    sample    32: V 0DD H 1C6 T 9D18 | V 0DD H 1CF T 9D35
+    sample    34: V 0DD H 1DA T 9D56 | V 0DD H 1E4 T 9D73
+    sample   130: V 0DF H 0DD T A84E | V 0DF H 0E7 T A86B
+    sample   132: V 0DF H 0F1 T A888 | V 0DF H 0FA T A8A5
+    sample   134: V 1D9 H 1B0 T A8C6 | V 1D9 H 1BA T A8E3
+    sample   136: V 1D9 H 1C4 T A900 | V 1D9 H 1CD T A91D
+    sample   138: V 1D9 H 1D7 T A93A | V 1D9 H 1E1 T A957
+  => 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.1 cycles
+
+== Q3: fetch and memory access costs ==
+  BCR 9000  WCR1 B9FD  WCR2 B9B9  WCR3 A800  DCR 5D00  PCR 0000  RCR 0080
+  RTCSR 0088  RTCNT 0011  RTCOR 007A, a refresh about every 244 cycles; VDP MODE 003A, BM_MEM_CTRL 0000
+  VDP IRQ0_NMI_CTRL as the BIOS left it 00C0 (the probe sets 0); DMAOR 0000
+  id  probe                                   cycles a pass  (spread n1/n2)
+   1  nop x16, code in on-chip RAM               21.164       (5/1)
+   2  nop x32, code in on-chip RAM               37.164       (0/0)
+   3  nop x16, code in work RAM                  21.609       (3/1)
+   4  nop x32, code in work RAM                  37.922       (2/2)
+   5  nop x16, code in cartridge ROM             63.164       (0/4)
+   6  nop x32, code in cartridge ROM            111.164       (2/3)
+   7  work RAM read, one address                 29.688       (3/9)
+   8  work RAM write, one address                45.938       (9/4)
+   9  work RAM read, two rows                    61.250       (17/33)
+  10  work RAM write, two rows                   61.250       (16/12)
+  11  on-chip RAM read                           29.164       (2/1)
+  12  cartridge ROM read                         61.164       (2/0)
+  13  8 calls to rts;nop in on-chip RAM          53.148       (2/0)
+  14  8 calls to rts;nop in work RAM             53.734       (7/3)
+  15  8 calls to rts;nop in cartridge ROM        85.148       (2/2)
+  16  8 calls to rts;nop in the BIOS (0x1158)    53.148       (2/0)
+  17  8 calls to rts;nop in the BIOS (0x1652)    53.148       (2/0)
+
+  item                                     measured  reference  emulator model
+  fetch, on-chip RAM (per instruction)         1.00          1               1
+  fetch, work RAM (sequential)                 1.02          1               1
+  fetch, cartridge ROM                         3.00          3               3
+  work RAM read, open row                      1.53          1               1
+  work RAM write, open row                     2.55          1               2
+  work RAM read, row change each time          3.51          3               3
+  work RAM write, row change each time         3.51          3               3
+  on-chip RAM read                             1.50          1               1
+  cartridge ROM read                           3.50          3               3
+
+  a call to rts;nop (jsr, its delay slot, rts, its delay slot), per call:
+    on-chip RAM       6.64 cycles (+0.00 against on-chip RAM)
+    work RAM          6.72 cycles (+0.07 against on-chip RAM)
+    cartridge ROM    10.64 cycles (+4.00 against on-chip RAM)
+    BIOS 0x1158       6.64 cycles (+0.00 against on-chip RAM)
+    BIOS 0x1652       6.64 cycles (+0.00 against on-chip RAM)
+    16-bit fetches a call: 1.98
+  => BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)
+  => open-row work RAM write 2.55 cycles (reference 1, model 2)
+  => open-row work RAM read 1.53 cycles (reference and model: 1)
+  => fetch per instruction: on-chip 1.00, work RAM 1.02, cartridge ROM 3.00 cycles
+
+== Q4: display artifacts from VDP accesses during the picture ==
+  control capture of line 120 at the bars' centres: 7C00 03E0 001F 7FE0 03FF 7C1F 4210 (the bars' colours: the capture works)
+  control capture of line 60: 088A 088A 088A 088A 088A 088A 088A (backdrop 088A where no text)
+  control capture of line 190: 1A86 1A86 1A86 1A86 1A86 1A86 1A86
+  control capture of line 211: 088A 088A 7E84 7FF8 088A 088A 088A
+  test 1: no access (the control)
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
+  test 2: palette write, bar 1's entry (on screen); 47,400 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:   153 pixels differ in 4 of 4 frames (most 39 in one), first at x=5: 7C00 -> 7FFF
+    line 190:   150 pixels differ in 4 of 4 frames (most 39 in one), first at x=1: 338C -> 7FFF
+    line 211:    29 pixels differ in 4 of 4 frames (most 9 in one), first at x=24: 7E84 -> 7FFF
+  test 3: palette write, entry 255 (not on screen); 47,400 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:   147 pixels differ in 4 of 4 frames (most 39 in one), first at x=2: 7C00 -> 7FFF
+    line 190:   148 pixels differ in 4 of 4 frames (most 38 in one), first at x=0: 1A86 -> 7FFF
+    line 211:    34 pixels differ in 4 of 4 frames (most 12 in one), first at x=56: 7FF8 -> 7FFF
+  test 4: palette read, bar 1's entry; 42,496 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:   461 pixels differ in 4 of 4 frames (most 116 in one), first at x=32: 03E0 -> 7C00
+    line 190:   527 pixels differ in 4 of 4 frames (most 132 in one), first at x=1: 338C -> 7C00
+    line 211:   127 pixels differ in 4 of 4 frames (most 34 in one), first at x=24: 7E84 -> 7C00
+  test 5: OAM write, sprite 127 (parked); 47,400 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:   160 pixels differ in 4 of 4 frames (most 40 in one), first at x=24: 7E84 -> 088A
+  test 6: tile VRAM read; 27,928 accesses a frame
+    line  60:   120 pixels differ in 4 of 4 frames (most 36 in one), first at x=0: 088A -> 0000
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:   752 pixels differ in 4 of 4 frames (most 196 in one), first at x=8: 1A86 -> 0000
+    line 211:   208 pixels differ in 4 of 4 frames (most 56 in one), first at x=24: 7E84 -> 088A
+  test 7: tile VRAM write; 34,272 accesses a frame
+    line  60:   192 pixels differ in 4 of 4 frames (most 64 in one), first at x=8: 088A -> 0000
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:   924 pixels differ in 4 of 4 frames (most 236 in one), first at x=0: 1A86 -> 0000
+    line 211:   320 pixels differ in 4 of 4 frames (most 92 in one), first at x=24: 7E84 -> 088A
+  => the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 332 pixels; test 3 (palette write, entry 255 (not on screen)): 329 pixels; test 4 (palette read, bar 1's entry): 1115 pixels; test 5 (OAM write, sprite 127 (parked)): 160 pixels; test 6 (tile VRAM read): 1080 pixels; test 7 (tile VRAM write): 1436 pixels
+
+== Q5: the XN-110 mouse ==
+  detection (pad and mouse scan): 0x010 bit 15 on 0 of 30 frames; last 010 0001 012 0000 014 0000
+  => no mouse: skipped
+
+== verdicts ==
+  Q1: frame period 267,767.4 cycles (+1217 ppm from the reference), 263.00 lines: like the consoles measured so far (267,892.4, 267,767.4; +0.12% to +0.17% from the reference)
+  Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.1 cycles
+  Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.1 cycles
+  Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)
+  Q3: open-row work RAM write 2.55 cycles (reference 1, model 2)
+  Q3: open-row work RAM read 1.53 cycles (reference and model: 1)
+  Q3: fetch per instruction: on-chip 1.00, work RAM 1.02, cartridge ROM 3.00 cycles
+  Q4: the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 332 pixels; test 3 (palette write, entry 255 (not on screen)): 329 pixels; test 4 (palette read, bar 1's entry): 1115 pixels; test 5 (OAM write, sprite 127 (parked)): 160 pixels; test 6 (tile VRAM read): 1080 pixels; test 7 (tile VRAM write): 1436 pixels
+  Q5: no mouse detected: the mouse tests were skipped
+
+== all records ==
+     0  type 01 sub   1  0000 0001 0000 0000 0000 0000 0000
+     1  type 01 sub   2  0000 0132 0000 0000 0000 0000 0000
+     2  type 20 sub   1  0004 1604 0000 5B75 0107 0000 0000
+     3  type 20 sub   1  0004 15EC 0000 5B75 0107 0001 0000
+     4  type 20 sub   1  0004 1604 0000 5B75 0107 0002 0000
+     5  type 20 sub   1  0004 15EC 0000 5B75 0107 0003 0000
+     6  type 20 sub   8  0020 AFB7 0002 DBB7 0838 0004 0000
+     7  type 20 sub   8  0020 AFB9 0002 DBD1 0838 0005 0000
+     8  type 20 sub  64  0105 7DD7 0016 DE97 41C0 0006 0000
+     9  type 01 sub   3  0000 01DD 0000 0000 0000 0000 0000
+    10  type 33 sub 240  0002 00EC 00EC 01FD 0006 001D 0000
+    11  type 33 sub 240  0001 00EC 00ED 00FC 01B0 001D 0000
+    12  type 33 sub 240  0002 00ED 00ED 01FF 0008 001D 0000
+    13  type 33 sub 240  0001 00ED 00EE 00FD 01B2 001D 0000
+    14  type 33 sub 240  0002 00EE 00EE 01F7 0000 001D 0000
+    15  type 33 sub 240  0001 00EE 00EF 00FF 01B5 0021 0000
+    16  type 33 sub 240  0002 00EF 00EF 01F9 0003 001D 0000
+    17  type 33 sub 240  0001 00EF 01E9 00F8 01AD 001E 0000
+    18  type 35 sub 240  00EF 01E9 00F8 01AD 0000 0000 0000
+    19  type 35 sub 240  00EF 01E9 01AC 01B6 0000 0000 0000
+    20  type 30 sub 240  3000 0156 0000 01FF 0101 01AC 0000
+    21  type 31 sub 240  0000 0101 0102 0000 0000 0000 0000
+    22  type 31 sub 240  01AC 01FF 0054 0000 0000 0000 0000
+    23  type 32 sub 240  0161 0101 01AC 0162 01FF 0000 0000
+    24  type 34 sub 240  0161 00F7 01AD 01AD 01B7 0107 0002
+    25  type 36 sub 240  0000 00EF 00F0 0000 0000 0000 0000
+    26  type 36 sub 240  01E9 01FF 0017 0000 0000 0000 0000
+    27  type 37 sub 240  0160 0005 77F2 03E1 0404 0000 0000
+    28  type 38 sub 240  001B 00EC 00DF D917 00EC 00E8 D934
+    29  type 38 sub 240  001D 00EC 00F2 D951 00EC 00FC D96E
+    30  type 38 sub 240  001F 00ED 01B0 D98B 00ED 01BA D9A8
+    31  type 38 sub 240  0021 00ED 01C4 D9C5 00ED 01CD D9E2
+    32  type 38 sub 240  0023 00ED 01D7 DA00 00ED 01E1 DA1D
+    33  type 38 sub 240  0083 00EF 00DB E4FB 00EF 00E5 E518
+    34  type 38 sub 240  0085 00EF 00EE E535 00EF 00F8 E552
+    35  type 38 sub 240  0087 01E9 01AD E570 01E9 01B7 E58D
+    36  type 38 sub 240  0089 01E9 01C0 E5AA 01E9 01CA E5C7
+    37  type 38 sub 240  008B 01E9 01D4 E5E4 01E9 01DE E601
+    38  type 01 sub   4  0000 0253 0000 0000 0000 0000 0000
+    39  type 33 sub 224  0002 00DC 00DC 01FF 0008 001D 0000
+    40  type 33 sub 224  0001 00DC 00DD 00FE 01B2 001D 0000
+    41  type 33 sub 224  0002 00DD 00DD 01F8 0002 001D 0000
+    42  type 33 sub 224  0001 00DD 00DE 0100 01B5 001D 0000
+    43  type 33 sub 224  0002 00DE 00DE 01F9 0003 001D 0000
+    44  type 33 sub 224  0001 00DE 00DE 00F8 01AD 001D 0000
+    45  type 33 sub 224  0002 00DF 00DF 01FB 0005 001D 0000
+    46  type 33 sub 224  0001 00DF 01D9 00FA 01B0 0021 0000
+    47  type 35 sub 224  00DF 01D9 00FA 01B0 0000 0000 0000
+    48  type 35 sub 224  00DF 01D9 00FA 01AE 0000 0000 0000
+    49  type 30 sub 224  3000 0156 0000 01FF 0101 01AC 0000
+    50  type 31 sub 224  0000 0101 0102 0000 0000 0000 0000
+    51  type 31 sub 224  01AC 01FF 0054 0000 0000 0000 0000
+    52  type 32 sub 224  0161 0101 01AC 0162 01FF 0000 0000
+    53  type 34 sub 224  0161 00F7 01AD 01AD 01B7 0107 0002
+    54  type 36 sub 224  0000 00DF 00E0 0000 0000 0000 0000
+    55  type 36 sub 224  01D9 01FF 0027 0000 0000 0000 0000
+    56  type 37 sub 224  0160 0005 77F4 03E2 0404 0000 0000
+    57  type 38 sub 224  001A 00DC 00E1 9C6A 00DC 00EA 9C87
+    58  type 38 sub 224  001C 00DC 00F4 9CA4 00DC 00FE 9CC1
+    59  type 38 sub 224  001E 00DD 01B2 9CDE 00DD 01BC 9CFB
+    60  type 38 sub 224  0020 00DD 01C6 9D18 00DD 01CF 9D35
+    61  type 38 sub 224  0022 00DD 01DA 9D56 00DD 01E4 9D73
+    62  type 38 sub 224  0082 00DF 00DD A84E 00DF 00E7 A86B
+    63  type 38 sub 224  0084 00DF 00F1 A888 00DF 00FA A8A5
+    64  type 38 sub 224  0086 01D9 01B0 A8C6 01D9 01BA A8E3
+    65  type 38 sub 224  0088 01D9 01C4 A900 01D9 01CD A91D
+    66  type 38 sub 224  008A 01D9 01D7 A93A 01D9 01E1 A957
+    67  type 01 sub   5  0000 02BD 0000 0000 0000 0000 0000
+    68  type 10 sub   0  9000 B9FD B9B9 A800 5D00 0000 0080
+    69  type 10 sub   1  0088 0011 007A 003A 0000 00C0 0000
+    70  type 41 sub   0  0F00 00B0 0900 0400 0000 0000 0000
+    71  type 40 sub   1  0020 02C5 02CA 00A0 0D5A 0D5B 0001
+    72  type 40 sub   2  0020 04C5 04C5 00A0 175A 175A 0001
+    73  type 40 sub   3  0020 02D7 02DA 00A0 0DA5 0DA6 0002
+    74  type 40 sub   4  0020 04E4 04E6 00A0 17DA 17DC 0002
+    75  type 40 sub   5  0020 0805 0805 00A0 279A 279E 0003
+    76  type 40 sub   6  0020 0E05 0E07 00A0 459A 459D 0003
+    77  type 40 sub   7  0020 03D8 03DB 00A0 12B0 12B9 0001
+    78  type 40 sub   8  0020 05D7 05E0 00A0 1CCF 1CD3 0001
+    79  type 40 sub   9  0020 07C8 07D9 00A0 2668 2689 0001
+    80  type 40 sub  10  0020 07C8 07D8 00A0 2668 2674 0001
+    81  type 40 sub  11  0020 03C5 03C7 00A0 125A 125B 0001
+    82  type 40 sub  12  0020 07C5 07C7 00A0 265A 265A 0001
+    83  type 40 sub  13  0020 06CD 06CF 00A0 2160 2160 0001
+    84  type 40 sub  14  0020 06DF 06E6 00A0 21BD 21C0 0001
+    85  type 40 sub  15  0020 0ACD 0ACF 00A0 3560 3562 0001
+    86  type 40 sub  16  0020 06CD 06CF 00A0 2160 2160 0001
+    87  type 40 sub  17  0020 06CD 06CF 00A0 2160 2160 0001
+    88  type 01 sub   6  0000 0327 0000 0000 0000 0000 0000
+    89  type 60 sub   1  003C 0000 0000 0000 FFFF 0000 0000
+    90  type 62 sub  60  088A 088A 088A 088A 088A 088A 088A
+    91  type 60 sub   1  0078 0000 0000 0000 FFFF 0000 0000
+    92  type 62 sub 120  7C00 03E0 001F 7FE0 03FF 7C1F 4210
+    93  type 60 sub   1  00BE 0000 0000 0000 FFFF 0000 0000
+    94  type 62 sub 190  1A86 1A86 1A86 1A86 1A86 1A86 1A86
+    95  type 60 sub   1  00D3 0000 0000 0000 FFFF 0000 0000
+    96  type 62 sub 211  088A 088A 7E84 7FF8 088A 088A 088A
+    97  type 61 sub   1  3505 0000 0000 0000 0000 0000 0000
+    98  type 60 sub   2  003C 0000 0000 0000 FFFF 0000 0000
+    99  type 60 sub   2  0078 0004 0099 0027 0005 7C00 7FFF
+   100  type 60 sub   2  00BE 0004 0096 0027 0001 338C 7FFF
+   101  type 60 sub   2  00D3 0004 001D 0009 0018 7E84 7FFF
+   102  type 61 sub   2  1725 0001 0C05 1022 0000 0000 0000
+   103  type 60 sub   3  003C 0000 0000 0000 FFFF 0000 0000
+   104  type 60 sub   3  0078 0004 0093 0027 0002 7C00 7FFF
+   105  type 60 sub   3  00BE 0004 0094 0026 0000 1A86 7FFF
+   106  type 60 sub   3  00D3 0004 0022 000C 0038 7FF8 7FFF
+   107  type 61 sub   3  1725 0001 0C05 11FE 0000 0000 0000
+   108  type 60 sub   4  003C 0000 0000 0000 FFFF 0000 0000
+   109  type 60 sub   4  0078 0004 01CD 0074 0020 03E0 7C00
+   110  type 60 sub   4  00BE 0004 020F 0084 0001 338C 7C00
+   111  type 60 sub   4  00D3 0004 007F 0022 0018 7E84 7C00
+   112  type 61 sub   4  14C0 0002 0C05 1022 0000 0000 0000
+   113  type 60 sub   5  003C 0000 0000 0000 FFFF 0000 0000
+   114  type 60 sub   5  0078 0000 0000 0000 FFFF 0000 0000
+   115  type 60 sub   5  00BE 0000 0000 0000 FFFF 0000 0000
+   116  type 60 sub   5  00D3 0004 00A0 0028 0018 7E84 088A
+   117  type 61 sub   5  1725 0001 0C05 01FE 0000 0000 0000
+   118  type 60 sub   6  003C 0004 0078 0024 0000 088A 0000
+   119  type 60 sub   6  0078 0000 0000 0000 FFFF 0000 0000
+   120  type 60 sub   6  00BE 0004 02F0 00C4 0008 1A86 0000
+   121  type 60 sub   6  00D3 0004 00D0 0038 0018 7E84 088A
+   122  type 61 sub   6  0DA3 0002 0C04 FFFE 0000 0000 0000
+   123  type 60 sub   7  003C 0004 00C0 0040 0008 088A 0000
+   124  type 60 sub   7  0078 0000 0000 0000 FFFF 0000 0000
+   125  type 60 sub   7  00BE 0004 039C 00EC 0000 1A86 0000
+   126  type 60 sub   7  00D3 0004 0140 005C 0018 7E84 088A
+   127  type 61 sub   7  10BC 0001 0C04 FFFE 0000 0000 0000
+   128  type 01 sub  10  0000 06CF 0000 0000 0000 0000 0000
+   129  type 50 sub   0  0000 0001 0000 0000 0002 0000 0000
+   130  type 01 sub 254  0000 074E 0000 0000 0000 0000 0000

@@ -13,7 +13,7 @@ results\hardware\LoopyProbe.sav: LoopyProbe log v1, 827 records
    8 frame(s): 2,143,129 cycles =   267,891.1 a frame (59.7258 Hz at 16 MHz), 263.00 lines a frame,   23,431 cycles a frame in vblank
   64 frame(s): 17,145,111 cycles =   267,892.4 a frame (59.7255 Hz at 16 MHz), 263.00 lines a frame,   23,430 cycles a frame in vblank
   reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
-  => frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
+  => frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: like the consoles measured so far (267,892.4, 267,767.4; +0.12% to +0.17% from the reference)
 
 == Q2: HCOUNT and VCOUNT ==
 
@@ -227,7 +227,7 @@ results\hardware\LoopyProbe.sav: LoopyProbe log v1, 827 records
   => no counts accumulate with the pad scan also armed (the emulator's model)
 
 == verdicts ==
-  Q1: frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
+  Q1: frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: like the consoles measured so far (267,892.4, 267,767.4; +0.12% to +0.17% from the reference)
   Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.6 cycles
   Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.6 cycles
   Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)

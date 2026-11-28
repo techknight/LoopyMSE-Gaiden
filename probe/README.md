@@ -9,16 +9,18 @@ reports compare line for line.
 
 ## What it measures
 
-| # | Question | Reference says | Emulator said before | A console says (`results/hardware`) |
+| # | Question | Reference says | Emulator said before | Consoles say (`results/hardware`, `results/hardware-2`) |
 | --- | --- | --- | --- | --- |
-| 1 | Frame period | 1365 VDP cycles a line at 21.477272 MHz, 263 lines: 267,441.6 CPU cycles (59.826 Hz) | 266,419 (60.06 Hz) | **267,892.4** CPU cycles, 263 lines (0.17% longer than the reference) |
+| 1 | Frame period | 1365 VDP cycles a line at 21.477272 MHz, 263 lines: 267,441.6 CPU cycles (59.826 Hz) | 266,419 (60.06 Hz) | **267,892.4** and **267,767.4** CPU cycles, 263 lines (0.17% and 0.12% longer than the reference; the emulator uses the mean, 267,829.9) |
 | 2 | HCOUNT / VCOUNT (0x0C058002/4) | HCOUNT 0x000-0x101 (4 VDP cycles a step), then 0x1AC-0x1FF; VCOUNT steps at that jump; after the last active line it becomes 0x1D9 (224 lines) or 0x1E9 (240) and counts to 0x1FF | (the reference, from the source) | the reference |
 | 3 | Fetch and memory costs | BIOS fetch 1 cycle; work RAM write in the open 1 KB row 1 cycle | console timing model: BIOS fetch 3, open-row write 2 | BIOS fetch 1 (the reference); open-row write 2.55 (the model, plus refresh) |
 | 4 | Raster artifacts | palette writes clean; palette reads, and tile VRAM accesses while a BG/OBJ layer is on, snow | drawn clean; the author's ports saw dots from palette writes on a console | everything snows: palette writes (white dots, any entry), palette reads (the colour read), OAM writes (sprite rows lost), tile VRAM reads and writes (black dashes, BG tiles lost, holes in sprites); the backdrop never |
 | 5 | XN-110 mouse | counters saturate at +2047/-2048; all six bytes of 0x0C05D010/12/14 read bit 7 detect, bit 6 right, bit 4 left (active-low), bits 3-0 raw gray code | counters wrap; pad bits of 0x010/12/14 are garbage; bit 15 of 0x010 is presence, bits 12-14 the buttons; no counts while the pad scan is armed too | the reference (gray code 00, 01, 11, 10 counts +), except that no counts accumulate while the pad scan is armed too |
 
-LoopyMSE-Enhanced follows the console's answers since; `results/emulator*`
-are runs of the emulator after the change.
+The second console ran without a mouse (questions 1-4 only); its answers to
+2-4 are the first one's (memory costs exactly, raster capture counts within
+a few percent). LoopyMSE-Enhanced follows the consoles' answers since;
+`results/emulator*` are runs of the emulator after the change.
 
 How:
 
@@ -205,7 +207,14 @@ results/
   hardware/           LoopyProbe.sav (the Floopy Drive's save RAM download),
                       raster-1.jpg .. raster-7.jpg (the raster tests on a
                       Sony Trinitron over composite), report.txt
+  hardware-2/         a second console, run with the pad (no mouse tests):
+                      LoopyProbe.sav, report.txt
 ```
+
+The second console's log also holds an illegal-instruction exception, taken
+after the run had finished: the console was switched off while the probe
+idled at ALL DONE, and a falling supply can feed the CPU garbage from the
+cartridge. The decoder says so when it sees one after a finished run.
 
 Each results folder keeps the raw save (`LoopyProbe.sav`, the measurement
 itself), the report made from it (`decode_probe.py -v -o report.txt`) and the

@@ -5,15 +5,15 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
   phases logged (at vertical blank): 1 (1), 2 (20), 3 (130), 4 (155), 5 (180), 6 (199), 10 (445), 11 (476), 12 (796), 13 (1116), 14 (1376), 15 (1636), 16 (1896), 17 (2276), 18 (2776), 19 (3156), 20 (3656), 21 (4036), 254 (4416)
 
 == Q1: frame period ==
-   1 frame(s):   267,900 cycles =   267,900.0 a frame (59.7238 Hz at 16 MHz), 263.00 lines a frame,   23,435 cycles a frame in vblank
-   1 frame(s):   267,900 cycles =   267,900.0 a frame (59.7238 Hz at 16 MHz), 263.00 lines a frame,   23,435 cycles a frame in vblank
-   1 frame(s):   267,900 cycles =   267,900.0 a frame (59.7238 Hz at 16 MHz), 263.00 lines a frame,   23,435 cycles a frame in vblank
-   1 frame(s):   267,900 cycles =   267,900.0 a frame (59.7238 Hz at 16 MHz), 263.00 lines a frame,   23,435 cycles a frame in vblank
-   8 frame(s): 2,143,138 cycles =   267,892.2 a frame (59.7255 Hz at 16 MHz), 263.00 lines a frame,   23,432 cycles a frame in vblank
-   8 frame(s): 2,143,136 cycles =   267,892.0 a frame (59.7256 Hz at 16 MHz), 263.00 lines a frame,   23,429 cycles a frame in vblank
-  64 frame(s): 17,145,115 cycles =   267,892.4 a frame (59.7255 Hz at 16 MHz), 263.00 lines a frame,   23,429 cycles a frame in vblank
+   1 frame(s):   267,830 cycles =   267,830.0 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,416 cycles a frame in vblank
+   1 frame(s):   267,830 cycles =   267,830.0 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,416 cycles a frame in vblank
+   1 frame(s):   267,830 cycles =   267,830.0 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,416 cycles a frame in vblank
+   1 frame(s):   267,830 cycles =   267,830.0 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,416 cycles a frame in vblank
+   8 frame(s): 2,142,639 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   8 frame(s): 2,142,639 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+  64 frame(s): 17,141,111 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,425 cycles a frame in vblank
   reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
-  => frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
+  => frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
 
 == Q2: HCOUNT and VCOUNT ==
 
@@ -22,30 +22,30 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
   HCOUNT: 342 distinct values, 000..1FF; widest gap 101 -> 1AC; 0 values seen in 102..1AB
   HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
   156 forward jumps (max before 101, min after 1AC); 157 wraps (max before 1FF, min after 000)
-    wrap: V 0EC->0EC  H 1FC->000  (13 cycles apart)
+    wrap: V 0EC->0EC  H 1FC->001  (13 cycles apart)
     jump: V 0EC->0ED  H 0FD->1AC  (13 cycles apart)
     wrap: V 0ED->0ED  H 1FF->003  (13 cycles apart)
     jump: V 0ED->0EE  H 100->1AF  (13 cycles apart)
-    wrap: V 0EE->0EE  H 1FD->002  (13 cycles apart)
-    jump: V 0EE->0EF  H 0FE->1AD  (13 cycles apart)
+    wrap: V 0EE->0EE  H 1FE->002  (13 cycles apart)
+    jump: V 0EE->0EF  H 0FF->1AE  (13 cycles apart)
     wrap: V 0EF->0EF  H 1FC->000  (13 cycles apart)
     jump: V 0EF->1E9  H 0FD->1AC  (13 cycles apart)
   VCOUNT: 156 changes, 157 distinct values, 1 not +1
     a +1 change came between samples with HCOUNT 0FC-101 before and 1AC-1B0 after (VCOUNT is read first)
     VCOUNT 0EF -> 1E9 (HCOUNT 0FD -> 1AC)
   VCOUNT runs: 000-081, 0EC-0EF, 1E9-1FF
-  line period 1018.61 cycles over 155 lines (min 1014, max 1027); reference 1016.89, old emulator 1013.00
-    sample    68: V 0EC H 0F0 T 8C0C | V 0EC H 0F4 T 8C19
-    sample    70: V 0EC H 0F9 T 8C26 | V 0EC H 0FD T 8C33
-    sample    72: V 0ED H 1AC T 8C40 | V 0ED H 1B0 T 8C4D
-    sample    74: V 0ED H 1B5 T 8C5A | V 0ED H 1B9 T 8C67
-    sample    76: V 0ED H 1BD T 8C74 | V 0ED H 1C2 T 8C81
-    sample   303: V 0EF H 0F0 T 97FB | V 0EF H 0F4 T 9808
-    sample   305: V 0EF H 0F8 T 9815 | V 0EF H 0FD T 9822
-    sample   307: V 1E9 H 1AC T 982F | V 1E9 H 1B0 T 983C
-    sample   309: V 1E9 H 1B4 T 9849 | V 1E9 H 1B9 T 9856
-    sample   311: V 1E9 H 1BD T 9863 | V 1E9 H 1C2 T 9870
-  => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.6 cycles
+  line period 1018.36 cycles over 155 lines (min 1014, max 1027); reference 1016.89, old emulator 1013.00
+    sample    68: V 0EC H 0F0 T 66F7 | V 0EC H 0F4 T 6704
+    sample    70: V 0EC H 0F9 T 6711 | V 0EC H 0FD T 671E
+    sample    72: V 0ED H 1AC T 672B | V 0ED H 1B1 T 6738
+    sample    74: V 0ED H 1B5 T 6745 | V 0ED H 1B9 T 6752
+    sample    76: V 0ED H 1BE T 675F | V 0ED H 1C2 T 676C
+    sample   303: V 0EF H 0F0 T 72E6 | V 0EF H 0F4 T 72F3
+    sample   305: V 0EF H 0F9 T 7300 | V 0EF H 0FD T 730D
+    sample   307: V 1E9 H 1AC T 731A | V 1E9 H 1B1 T 7327
+    sample   309: V 1E9 H 1B5 T 7334 | V 1E9 H 1B9 T 7341
+    sample   311: V 1E9 H 1BE T 734E | V 1E9 H 1C2 T 735B
+  => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
 
 -- 224-line mode --
   12288 samples, about 13 cycles (~4.4 HCOUNT steps) apart
@@ -53,29 +53,29 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
   HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
   156 forward jumps (max before 101, min after 1AC); 157 wraps (max before 1FF, min after 000)
     wrap: V 0DC->0DC  H 1FC->000  (13 cycles apart)
-    jump: V 0DC->0DD  H 0FC->1AC  (13 cycles apart)
-    wrap: V 0DD->0DD  H 1FE->003  (13 cycles apart)
-    jump: V 0DD->0DE  H 0FF->1AE  (13 cycles apart)
-    wrap: V 0DE->0DE  H 1FD->001  (13 cycles apart)
-    jump: V 0DE->0DF  H 0FE->1AD  (13 cycles apart)
-    wrap: V 0DF->0DF  H 1FB->000  (13 cycles apart)
-    jump: V 0DF->1D9  H 101->1B0  (13 cycles apart)
+    jump: V 0DC->0DD  H 0FD->1AC  (13 cycles apart)
+    wrap: V 0DD->0DD  H 1FF->003  (13 cycles apart)
+    jump: V 0DD->0DE  H 100->1AF  (13 cycles apart)
+    wrap: V 0DE->0DE  H 1FE->002  (13 cycles apart)
+    jump: V 0DE->0DF  H 0FF->1AE  (13 cycles apart)
+    wrap: V 0DF->0DF  H 1FC->000  (13 cycles apart)
+    jump: V 0DF->1D9  H 0FD->1AC  (13 cycles apart)
   VCOUNT: 156 changes, 157 distinct values, 1 not +1
     a +1 change came between samples with HCOUNT 0FC-101 before and 1AC-1B0 after (VCOUNT is read first)
-    VCOUNT 0DF -> 1D9 (HCOUNT 101 -> 1B0)
+    VCOUNT 0DF -> 1D9 (HCOUNT 0FD -> 1AC)
   VCOUNT runs: 000-071, 0DC-0DF, 1D9-1FF
-  line period 1018.61 cycles over 155 lines (min 1014, max 1027); reference 1016.89, old emulator 1013.00
-    sample    68: V 0DC H 0EF T CE91 | V 0DC H 0F4 T CE9E
-    sample    70: V 0DC H 0F8 T CEAB | V 0DC H 0FC T CEB8
-    sample    72: V 0DD H 1AC T CEC5 | V 0DD H 1B0 T CED2
-    sample    74: V 0DD H 1B4 T CEDF | V 0DD H 1B9 T CEEC
-    sample    76: V 0DD H 1BD T CEF9 | V 0DD H 1C1 T CF06
-    sample   304: V 0DF H 0F3 T DA8D | V 0DF H 0F8 T DA9A
-    sample   306: V 0DF H 0FC T DAA7 | V 0DF H 101 T DAB4
-    sample   308: V 1D9 H 1B0 T DAC1 | V 1D9 H 1B4 T DACE
-    sample   310: V 1D9 H 1B8 T DADB | V 1D9 H 1BD T DAE8
-    sample   312: V 1D9 H 1C1 T DAF5 | V 1D9 H 1C5 T DB02
-  => 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.6 cycles
+  line period 1018.36 cycles over 155 lines (min 1014, max 1027); reference 1016.89, old emulator 1013.00
+    sample    69: V 0DC H 0F0 T 9FBD | V 0DC H 0F4 T 9FCA
+    sample    71: V 0DC H 0F9 T 9FD7 | V 0DC H 0FD T 9FE4
+    sample    73: V 0DD H 1AC T 9FF1 | V 0DD H 1B1 T 9FFE
+    sample    75: V 0DD H 1B5 T A00B | V 0DD H 1B9 T A018
+    sample    77: V 0DD H 1BE T A025 | V 0DD H 1C2 T A032
+    sample   304: V 0DF H 0F0 T ABAC | V 0DF H 0F4 T ABB9
+    sample   306: V 0DF H 0F9 T ABC6 | V 0DF H 0FD T ABD3
+    sample   308: V 1D9 H 1AC T ABE0 | V 1D9 H 1B1 T ABED
+    sample   310: V 1D9 H 1B5 T ABFA | V 1D9 H 1B9 T AC07
+    sample   312: V 1D9 H 1BE T AC14 | V 1D9 H 1C2 T AC21
+  => 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
 
 == Q3: fetch and memory access costs ==
   BCR 9000  WCR1 B9FD  WCR2 B9B9  WCR3 A800  DCR 5D00  PCR 0000  RCR 5A80
@@ -133,37 +133,37 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
-  test 2: palette write, bar 1's entry (on screen); 150,424 accesses a frame
+  test 2: palette write, bar 1's entry (on screen); 150,392 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   473 pixels differ in 4 of 4 frames (most 123 in one), first at x=0: 7C00 -> 7FFF
-    line 190:   464 pixels differ in 4 of 4 frames (most 117 in one), first at x=1: 338C -> 7FFF
-    line 211:   113 pixels differ in 4 of 4 frames (most 29 in one), first at x=25: 7F8C -> 7FFF
-  test 3: palette write, entry 255 (not on screen); 150,424 accesses a frame
+    line 120:   472 pixels differ in 4 of 4 frames (most 120 in one), first at x=0: 7C00 -> 7FFF
+    line 190:   473 pixels differ in 4 of 4 frames (most 121 in one), first at x=0: 1A86 -> 7FFF
+    line 211:   114 pixels differ in 4 of 4 frames (most 31 in one), first at x=26: 7F8C -> 7FFF
+  test 3: palette write, entry 255 (not on screen); 150,392 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   472 pixels differ in 4 of 4 frames (most 122 in one), first at x=0: 7C00 -> 7FFF
-    line 190:   470 pixels differ in 4 of 4 frames (most 123 in one), first at x=1: 338C -> 7FFF
-    line 211:   121 pixels differ in 4 of 4 frames (most 31 in one), first at x=25: 7F8C -> 7FFF
-  test 4: palette read, bar 1's entry; 150,432 accesses a frame
+    line 120:   473 pixels differ in 4 of 4 frames (most 120 in one), first at x=1: 7C00 -> 7FFF
+    line 190:   477 pixels differ in 4 of 4 frames (most 121 in one), first at x=1: 338C -> 7FFF
+    line 211:   133 pixels differ in 4 of 4 frames (most 36 in one), first at x=24: 7E84 -> 7FFF
+  test 4: palette read, bar 1's entry; 150,392 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 120:   688 pixels differ in 4 of 4 frames (most 173 in one), first at x=33: 03E0 -> 7C00
-    line 190:   787 pixels differ in 4 of 4 frames (most 198 in one), first at x=0: 1A86 -> 7C00
-    line 211:   196 pixels differ in 4 of 4 frames (most 50 in one), first at x=24: 7E84 -> 7C00
-  test 5: OAM write, sprite 127 (parked); 150,424 accesses a frame
+    line 120:   688 pixels differ in 4 of 4 frames (most 173 in one), first at x=32: 03E0 -> 7C00
+    line 190:   786 pixels differ in 4 of 4 frames (most 197 in one), first at x=1: 338C -> 7C00
+    line 211:   196 pixels differ in 4 of 4 frames (most 49 in one), first at x=24: 7E84 -> 7C00
+  test 5: OAM write, sprite 127 (parked); 150,392 accesses a frame
     line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 211:   192 pixels differ in 4 of 4 frames (most 56 in one), first at x=24: 7E84 -> 088A
-  test 6: tile VRAM read; 150,424 accesses a frame
-    line  60:   776 pixels differ in 4 of 4 frames (most 200 in one), first at x=0: 088A -> 0000
-    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
-    line 190:  1024 pixels differ in 4 of 4 frames (most 256 in one), first at x=0: 1A86 -> 088A
-    line 211:   764 pixels differ in 4 of 4 frames (most 196 in one), first at x=0: 088A -> 0000
-  test 7: tile VRAM write; 150,424 accesses a frame
-    line  60:   780 pixels differ in 4 of 4 frames (most 200 in one), first at x=0: 088A -> 0000
+    line 211:   200 pixels differ in 4 of 4 frames (most 64 in one), first at x=24: 7E84 -> 088A
+  test 6: tile VRAM read; 150,384 accesses a frame
+    line  60:   780 pixels differ in 4 of 4 frames (most 196 in one), first at x=0: 088A -> 0000
     line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
     line 190:  1024 pixels differ in 4 of 4 frames (most 256 in one), first at x=0: 1A86 -> 0000
-    line 211:   780 pixels differ in 4 of 4 frames (most 200 in one), first at x=0: 088A -> 0000
-  => the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 1050 pixels; test 3 (palette write, entry 255 (not on screen)): 1063 pixels; test 4 (palette read, bar 1's entry): 1671 pixels; test 5 (OAM write, sprite 127 (parked)): 192 pixels; test 6 (tile VRAM read): 2564 pixels; test 7 (tile VRAM write): 2584 pixels
+    line 211:   780 pixels differ in 4 of 4 frames (most 196 in one), first at x=0: 088A -> 0000
+  test 7: tile VRAM write; 150,392 accesses a frame
+    line  60:   768 pixels differ in 4 of 4 frames (most 196 in one), first at x=12: 088A -> 0000
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:  1024 pixels differ in 4 of 4 frames (most 256 in one), first at x=0: 1A86 -> 0000
+    line 211:   764 pixels differ in 4 of 4 frames (most 196 in one), first at x=4: 088A -> 0000
+  => the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 1059 pixels; test 3 (palette write, entry 255 (not on screen)): 1083 pixels; test 4 (palette read, bar 1's entry): 1670 pixels; test 5 (OAM write, sprite 127 (parked)): 200 pixels; test 6 (tile VRAM read): 2584 pixels; test 7 (tile VRAM write): 2556 pixels
 
 == Q5: the XN-110 mouse ==
   detection (pad and mouse scan): 0x010 bit 15 on 30 of 30 frames; last 010 D0D0 012 D0D0 014 D0D0
@@ -224,14 +224,14 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
   => no counts accumulate with the pad scan also armed (the emulator's model)
 
 == verdicts ==
-  Q1: frame period 267,892.4 cycles (+1685 ppm from the reference), 263.00 lines: matches the console measured in results/hardware (267,892.4), not the reference
-  Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.6 cycles
-  Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.6 cycles
+  Q1: frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
+  Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
   Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)
   Q3: open-row work RAM write 1.00 cycles: the reference (1), not the model (2)
   Q3: open-row work RAM read 1.00 cycles (reference and model: 1)
   Q3: fetch per instruction: on-chip 1.00, work RAM 1.00, cartridge ROM 3.00 cycles
-  Q4: the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 1050 pixels; test 3 (palette write, entry 255 (not on screen)): 1063 pixels; test 4 (palette read, bar 1's entry): 1671 pixels; test 5 (OAM write, sprite 127 (parked)): 192 pixels; test 6 (tile VRAM read): 2564 pixels; test 7 (tile VRAM write): 2584 pixels
+  Q4: the capture saw artifacts in test 2 (palette write, bar 1's entry (on screen)): 1059 pixels; test 3 (palette write, entry 255 (not on screen)): 1083 pixels; test 4 (palette read, bar 1's entry): 1670 pixels; test 5 (OAM write, sprite 127 (parked)): 200 pixels; test 6 (tile VRAM read): 2584 pixels; test 7 (tile VRAM write): 2556 pixels
   Q5: controller bytes stay still while the mouse is idle (the reference: raw gray code, changes only with motion); bit 7 set in all six bytes (reference)
   Q5: left button clears bit 4 of the controller bytes, 012 too (reference)
   Q5: mouse counters SATURATE at +2047/-2048 (reference)
@@ -240,20 +240,20 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
 == all records ==
      0  type 01 sub   1  0000 0001 0000 0000 0000 0000 0000
      1  type 01 sub   2  0000 0014 0000 0000 0000 0000 0000
-     2  type 20 sub   1  0004 167C 0000 5B8B 0107 0000 0000
-     3  type 20 sub   1  0004 167C 0000 5B8B 0107 0001 0000
-     4  type 20 sub   1  0004 167C 0000 5B8B 0107 0002 0000
-     5  type 20 sub   1  0004 167C 0000 5B8B 0107 0003 0000
-     6  type 20 sub   8  0020 B3A2 0002 DC3C 0838 0004 0000
-     7  type 20 sub   8  0020 B3A0 0002 DC29 0838 0005 0000
-     8  type 20 sub  64  0105 9D1B 0016 E152 41C0 0006 0000
+     2  type 20 sub   1  0004 1636 0000 5B78 0107 0000 0000
+     3  type 20 sub   1  0004 1636 0000 5B78 0107 0001 0000
+     4  type 20 sub   1  0004 1636 0000 5B78 0107 0002 0000
+     5  type 20 sub   1  0004 1636 0000 5B78 0107 0003 0000
+     6  type 20 sub   8  0020 B1AF 0002 DC03 0838 0004 0000
+     7  type 20 sub   8  0020 B1AF 0002 DC03 0838 0005 0000
+     8  type 20 sub  64  0105 8D77 0016 E05B 41C0 0006 0000
      9  type 01 sub   3  0000 0082 0000 0000 0000 0000 0000
-    10  type 33 sub 240  0002 00EC 00EC 01FC 0000 000D 0000
+    10  type 33 sub 240  0002 00EC 00EC 01FC 0001 000D 0000
     11  type 33 sub 240  0001 00EC 00ED 00FD 01AC 000D 0000
     12  type 33 sub 240  0002 00ED 00ED 01FF 0003 000D 0000
     13  type 33 sub 240  0001 00ED 00EE 0100 01AF 000D 0000
-    14  type 33 sub 240  0002 00EE 00EE 01FD 0002 000D 0000
-    15  type 33 sub 240  0001 00EE 00EF 00FE 01AD 000D 0000
+    14  type 33 sub 240  0002 00EE 00EE 01FE 0002 000D 0000
+    15  type 33 sub 240  0001 00EE 00EF 00FF 01AE 000D 0000
     16  type 33 sub 240  0002 00EF 00EF 01FC 0000 000D 0000
     17  type 33 sub 240  0001 00EF 01E9 00FD 01AC 000D 0000
     18  type 35 sub 240  00EF 01E9 00FD 01AC 0000 0000 0000
@@ -265,27 +265,27 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
     24  type 36 sub 240  0000 0081 0082 0000 0000 0000 0000
     25  type 36 sub 240  00EC 00EF 0004 0000 0000 0000 0000
     26  type 36 sub 240  01E9 01FF 0017 0000 0000 0000 0000
-    27  type 37 sub 240  009B 0002 68BD 03F6 0403 0000 0000
-    28  type 38 sub 240  0044 00EC 00F0 8C0C 00EC 00F4 8C19
-    29  type 38 sub 240  0046 00EC 00F9 8C26 00EC 00FD 8C33
-    30  type 38 sub 240  0048 00ED 01AC 8C40 00ED 01B0 8C4D
-    31  type 38 sub 240  004A 00ED 01B5 8C5A 00ED 01B9 8C67
-    32  type 38 sub 240  004C 00ED 01BD 8C74 00ED 01C2 8C81
-    33  type 38 sub 240  012F 00EF 00F0 97FB 00EF 00F4 9808
-    34  type 38 sub 240  0131 00EF 00F8 9815 00EF 00FD 9822
-    35  type 38 sub 240  0133 01E9 01AC 982F 01E9 01B0 983C
-    36  type 38 sub 240  0135 01E9 01B4 9849 01E9 01B9 9856
-    37  type 38 sub 240  0137 01E9 01BD 9863 01E9 01C2 9870
+    27  type 37 sub 240  009B 0002 6896 03F6 0403 0000 0000
+    28  type 38 sub 240  0044 00EC 00F0 66F7 00EC 00F4 6704
+    29  type 38 sub 240  0046 00EC 00F9 6711 00EC 00FD 671E
+    30  type 38 sub 240  0048 00ED 01AC 672B 00ED 01B1 6738
+    31  type 38 sub 240  004A 00ED 01B5 6745 00ED 01B9 6752
+    32  type 38 sub 240  004C 00ED 01BE 675F 00ED 01C2 676C
+    33  type 38 sub 240  012F 00EF 00F0 72E6 00EF 00F4 72F3
+    34  type 38 sub 240  0131 00EF 00F9 7300 00EF 00FD 730D
+    35  type 38 sub 240  0133 01E9 01AC 731A 01E9 01B1 7327
+    36  type 38 sub 240  0135 01E9 01B5 7334 01E9 01B9 7341
+    37  type 38 sub 240  0137 01E9 01BE 734E 01E9 01C2 735B
     38  type 01 sub   4  0000 009B 0000 0000 0000 0000 0000
     39  type 33 sub 224  0002 00DC 00DC 01FC 0000 000D 0000
-    40  type 33 sub 224  0001 00DC 00DD 00FC 01AC 000D 0000
-    41  type 33 sub 224  0002 00DD 00DD 01FE 0003 000D 0000
-    42  type 33 sub 224  0001 00DD 00DE 00FF 01AE 000D 0000
-    43  type 33 sub 224  0002 00DE 00DE 01FD 0001 000D 0000
-    44  type 33 sub 224  0001 00DE 00DF 00FE 01AD 000D 0000
-    45  type 33 sub 224  0002 00DF 00DF 01FB 0000 000D 0000
-    46  type 33 sub 224  0001 00DF 01D9 0101 01B0 000D 0000
-    47  type 35 sub 224  00DF 01D9 0101 01B0 0000 0000 0000
+    40  type 33 sub 224  0001 00DC 00DD 00FD 01AC 000D 0000
+    41  type 33 sub 224  0002 00DD 00DD 01FF 0003 000D 0000
+    42  type 33 sub 224  0001 00DD 00DE 0100 01AF 000D 0000
+    43  type 33 sub 224  0002 00DE 00DE 01FE 0002 000D 0000
+    44  type 33 sub 224  0001 00DE 00DF 00FF 01AE 000D 0000
+    45  type 33 sub 224  0002 00DF 00DF 01FC 0000 000D 0000
+    46  type 33 sub 224  0001 00DF 01D9 00FD 01AC 000D 0000
+    47  type 35 sub 224  00DF 01D9 00FD 01AC 0000 0000 0000
     48  type 30 sub 224  3000 0156 0000 01FF 0101 01AC 0000
     49  type 31 sub 224  0000 0101 0102 0000 0000 0000 0000
     50  type 31 sub 224  01AC 01FF 0054 0000 0000 0000 0000
@@ -294,17 +294,17 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
     53  type 36 sub 224  0000 0071 0072 0000 0000 0000 0000
     54  type 36 sub 224  00DC 00DF 0004 0000 0000 0000 0000
     55  type 36 sub 224  01D9 01FF 0027 0000 0000 0000 0000
-    56  type 37 sub 224  009B 0002 68BD 03F6 0403 0000 0000
-    57  type 38 sub 224  0044 00DC 00EF CE91 00DC 00F4 CE9E
-    58  type 38 sub 224  0046 00DC 00F8 CEAB 00DC 00FC CEB8
-    59  type 38 sub 224  0048 00DD 01AC CEC5 00DD 01B0 CED2
-    60  type 38 sub 224  004A 00DD 01B4 CEDF 00DD 01B9 CEEC
-    61  type 38 sub 224  004C 00DD 01BD CEF9 00DD 01C1 CF06
-    62  type 38 sub 224  0130 00DF 00F3 DA8D 00DF 00F8 DA9A
-    63  type 38 sub 224  0132 00DF 00FC DAA7 00DF 0101 DAB4
-    64  type 38 sub 224  0134 01D9 01B0 DAC1 01D9 01B4 DACE
-    65  type 38 sub 224  0136 01D9 01B8 DADB 01D9 01BD DAE8
-    66  type 38 sub 224  0138 01D9 01C1 DAF5 01D9 01C5 DB02
+    56  type 37 sub 224  009B 0002 6896 03F6 0403 0000 0000
+    57  type 38 sub 224  0045 00DC 00F0 9FBD 00DC 00F4 9FCA
+    58  type 38 sub 224  0047 00DC 00F9 9FD7 00DC 00FD 9FE4
+    59  type 38 sub 224  0049 00DD 01AC 9FF1 00DD 01B1 9FFE
+    60  type 38 sub 224  004B 00DD 01B5 A00B 00DD 01B9 A018
+    61  type 38 sub 224  004D 00DD 01BE A025 00DD 01C2 A032
+    62  type 38 sub 224  0130 00DF 00F0 ABAC 00DF 00F4 ABB9
+    63  type 38 sub 224  0132 00DF 00F9 ABC6 00DF 00FD ABD3
+    64  type 38 sub 224  0134 01D9 01AC ABE0 01D9 01B1 ABED
+    65  type 38 sub 224  0136 01D9 01B5 ABFA 01D9 01B9 AC07
+    66  type 38 sub 224  0138 01D9 01BE AC14 01D9 01C2 AC21
     67  type 01 sub   5  0000 00B4 0000 0000 0000 0000 0000
     68  type 10 sub   0  9000 B9FD B9B9 A800 5D00 0000 5A80
     69  type 10 sub   1  A508 6900 967A 003A 0000 FFC0 0000
@@ -335,37 +335,37 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
     94  type 62 sub 190  1A86 1A86 1A86 1A86 1A86 1A86 1A86
     95  type 60 sub   1  00D3 0000 0000 0000 FFFF 0000 0000
     96  type 62 sub 211  088A 088A 7E84 7FF8 088A 088A 088A
-    97  type 61 sub   1  4973 0000 0000 0000 0000 0000 0000
+    97  type 61 sub   1  496F 0000 0000 0000 0000 0000 0000
     98  type 60 sub   2  003C 0000 0000 0000 FFFF 0000 0000
-    99  type 60 sub   2  0078 0004 01D9 007B 0000 7C00 7FFF
-   100  type 60 sub   2  00BE 0004 01D0 0075 0001 338C 7FFF
-   101  type 60 sub   2  00D3 0004 0071 001D 0019 7F8C 7FFF
-   102  type 61 sub   2  4973 0001 0C05 1022 0000 0000 0000
+    99  type 60 sub   2  0078 0004 01D8 0078 0000 7C00 7FFF
+   100  type 60 sub   2  00BE 0004 01D9 0079 0000 1A86 7FFF
+   101  type 60 sub   2  00D3 0004 0072 001F 001A 7F8C 7FFF
+   102  type 61 sub   2  496F 0001 0C05 1022 0000 0000 0000
    103  type 60 sub   3  003C 0000 0000 0000 FFFF 0000 0000
-   104  type 60 sub   3  0078 0004 01D8 007A 0000 7C00 7FFF
-   105  type 60 sub   3  00BE 0004 01D6 007B 0001 338C 7FFF
-   106  type 60 sub   3  00D3 0004 0079 001F 0019 7F8C 7FFF
-   107  type 61 sub   3  4973 0001 0C05 11FE 0000 0000 0000
+   104  type 60 sub   3  0078 0004 01D9 0078 0001 7C00 7FFF
+   105  type 60 sub   3  00BE 0004 01DD 0079 0001 338C 7FFF
+   106  type 60 sub   3  00D3 0004 0085 0024 0018 7E84 7FFF
+   107  type 61 sub   3  496F 0001 0C05 11FE 0000 0000 0000
    108  type 60 sub   4  003C 0000 0000 0000 FFFF 0000 0000
-   109  type 60 sub   4  0078 0004 02B0 00AD 0021 03E0 7C00
-   110  type 60 sub   4  00BE 0004 0313 00C6 0000 1A86 7C00
-   111  type 60 sub   4  00D3 0004 00C4 0032 0018 7E84 7C00
-   112  type 61 sub   4  4974 0002 0C05 1022 0000 0000 0000
+   109  type 60 sub   4  0078 0004 02B0 00AD 0020 03E0 7C00
+   110  type 60 sub   4  00BE 0004 0312 00C5 0001 338C 7C00
+   111  type 60 sub   4  00D3 0004 00C4 0031 0018 7E84 7C00
+   112  type 61 sub   4  496F 0002 0C05 1022 0000 0000 0000
    113  type 60 sub   5  003C 0000 0000 0000 FFFF 0000 0000
    114  type 60 sub   5  0078 0000 0000 0000 FFFF 0000 0000
    115  type 60 sub   5  00BE 0000 0000 0000 FFFF 0000 0000
-   116  type 60 sub   5  00D3 0004 00C0 0038 0018 7E84 088A
-   117  type 61 sub   5  4973 0001 0C05 01FE 0000 0000 0000
-   118  type 60 sub   6  003C 0004 0308 00C8 0000 088A 0000
+   116  type 60 sub   5  00D3 0004 00C8 0040 0018 7E84 088A
+   117  type 61 sub   5  496F 0001 0C05 01FE 0000 0000 0000
+   118  type 60 sub   6  003C 0004 030C 00C4 0000 088A 0000
    119  type 60 sub   6  0078 0000 0000 0000 FFFF 0000 0000
-   120  type 60 sub   6  00BE 0004 0400 0100 0000 1A86 088A
-   121  type 60 sub   6  00D3 0004 02FC 00C4 0000 088A 0000
-   122  type 61 sub   6  4973 0002 0C04 FFFE 0000 0000 0000
-   123  type 60 sub   7  003C 0004 030C 00C8 0000 088A 0000
+   120  type 60 sub   6  00BE 0004 0400 0100 0000 1A86 0000
+   121  type 60 sub   6  00D3 0004 030C 00C4 0000 088A 0000
+   122  type 61 sub   6  496E 0002 0C04 FFFE 0000 0000 0000
+   123  type 60 sub   7  003C 0004 0300 00C4 000C 088A 0000
    124  type 60 sub   7  0078 0000 0000 0000 FFFF 0000 0000
    125  type 60 sub   7  00BE 0004 0400 0100 0000 1A86 0000
-   126  type 60 sub   7  00D3 0004 030C 00C8 0000 088A 0000
-   127  type 61 sub   7  4973 0001 0C04 FFFE 0000 0000 0000
+   126  type 60 sub   7  00D3 0004 02FC 00C4 0004 088A 0000
+   127  type 61 sub   7  496F 0001 0C04 FFFE 0000 0000 0000
    128  type 01 sub  10  0000 01BD 0000 0000 0000 0000 0000
    129  type 50 sub   0  0001 D0D0 D0D0 D0D0 0001 001E 0000
    130  type 01 sub  11  0000 01DC 0000 0000 0000 0000 0000

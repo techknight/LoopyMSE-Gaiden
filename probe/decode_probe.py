@@ -58,8 +58,9 @@ REF_FRAME = 1365 * 263 * CPU_HZ / VDP_HZ          # 267,441.6 CPU cycles
 REF_LINE = 1365 * CPU_HZ / VDP_HZ                 # 1,016.9
 OLD_FRAME = 266_419                               # LoopyMSE before (60.06 Hz)
 OLD_LINE = OLD_FRAME / 263
-CONSOLE_FRAME = 267_892.4                         # results/hardware: the author's console,
-                                                  # LoopyMSE-Enhanced's timing since
+# Consoles measured so far (results/hardware*); LoopyMSE-Enhanced uses their mean
+CONSOLE_FRAMES = {"results/hardware": 267_892.4, "results/hardware-2": 267_767.4}
+EMULATOR_FRAME = 267_829.9
 
 # screen.c's palette, as the capture should return it (RGB555).
 def rgb(r, g, b):
@@ -197,6 +198,11 @@ def header(log):
     if log["flags"] & 0x10:
         print(f"  EXCEPTION: {EXCEPTIONS.get(log['exc'], log['exc'])} at PC "
               f"{log['exc_pc']:08X}, SR {log['exc_sr']:08X}")
+        if log["flags"] & 0x01:
+            # The probe idles at ALL DONE; a console switched off there can
+            # fetch garbage from the cartridge as the power falls
+            print("  (after the run had finished, so the results are complete: most likely "
+                  "the console being switched off at ALL DONE)")
     print(f"  WCR3 at boot: {log['wcr3']:04X}; vertical blanks counted at the last "
           f"phase change: {log['frames']}")
     marks = [(s, u32(v[0], v[1])) for t, s, v in log["recs"] if t == R_MARK]
@@ -231,15 +237,22 @@ def q1_frame(log):
     print(f"  reference: {REF_FRAME:,.1f} cycles (1365 x 263 VDP cycles at 21.477272 MHz, "
           f"59.826 Hz); old emulator: {OLD_FRAME:,} (60.06 Hz)")
     ppm = (per - REF_FRAME) / REF_FRAME * 1e6
-    if abs(per - REF_FRAME) <= 150:
-        what = "matches the reference"
-    elif abs(per - OLD_FRAME) <= 150:
-        what = "matches the old emulator timing (266,419), not the reference"
-    elif abs(per - CONSOLE_FRAME) <= 150:
-        what = ("matches the console measured in results/hardware (267,892.4), "
+    lo, hi = min(CONSOLE_FRAMES.values()), max(CONSOLE_FRAMES.values())
+    measured = ", ".join(f"{v:,.1f}" for v in CONSOLE_FRAMES.values())
+    if abs(per - EMULATOR_FRAME) <= 2:
+        what = (f"LoopyMSE-Enhanced's timing (the mean of the consoles measured: {measured}), "
                 "not the reference")
+    elif abs(per - REF_FRAME) <= 50:
+        what = "matches the reference"
+    elif abs(per - OLD_FRAME) <= 50:
+        what = "matches the old emulator timing (266,419), not the reference"
+    elif lo - 150 <= per <= hi + 150:
+        what = (f"like the consoles measured so far ({measured}; "
+                f"{(lo - REF_FRAME) / REF_FRAME * 100:+.2f}% to "
+                f"{(hi - REF_FRAME) / REF_FRAME * 100:+.2f}% from the reference)")
     else:
-        what = "matches neither the reference nor the old emulator timing"
+        what = ("matches neither the reference, the old emulator timing nor the consoles "
+                f"measured so far ({measured})")
     verdict(1, f"frame period {per:,.1f} cycles ({ppm:+.0f} ppm from the reference), "
                f"{lines:.2f} lines: {what}")
 
