@@ -586,7 +586,8 @@ bool parse_line(const std::string& line, int line_number, bool is_control, std::
 	}
 	else if (op == "dump")
 	{
-		if (!need_args(t, i, 2, "dump ram|vram|tiles|oam|palette|layers PATH", error)) return false;
+		if (!need_args(t, i, 2, "dump ram|sram|bitmap|tiles|oam|palette|onchip FILE, or dump vdp DIR", error))
+			return false;
 		c.op = Op::Dump;
 		c.text = lower(t[i + 1]);
 		c.cond.text = t[i + 2];
@@ -1067,18 +1068,20 @@ void update(uint64_t frame)
 {
 	if (exiting) return;
 
+	//Scheduled shots first: they show the frame just emulated, even when a
+	//command due now ends the run or loads a state
+	if ((int64_t)frame != last_scheduled_shot && ((shot_every && frame && frame % shot_every == 0) || shot_at.count(frame)))
+	{
+		last_scheduled_shot = (int64_t)frame;
+		if (hooks.shot) hooks.shot("");
+	}
+
 	if (have_control) drain_control(frame);
 	if (have_script) run_program(script, frame);
 	if (have_control) run_program(control, frame);
 	if (exiting) return;
 
 	if (have_script || have_control) apply_input(frame);
-
-	if ((int64_t)frame != last_scheduled_shot && ((shot_every && frame && frame % shot_every == 0) || shot_at.count(frame)))
-	{
-		last_scheduled_shot = (int64_t)frame;
-		if (hooks.shot) hooks.shot("");
-	}
 
 	if (have_control && stdin_closed && control.pc >= control.cmds.size())
 	{

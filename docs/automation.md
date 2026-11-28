@@ -13,7 +13,7 @@ LoopyMSE game.bin --script walkthrough.txt --hidden --fast --out run1
 
 ## Frames
 
-Everything is counted in emulated frames (59.73 a second, the console's
+Everything is counted in emulated frames (59.74 a second, the console's
 own rate) from power-on.
 **Frame F** is the moment F frames have been emulated:
 
@@ -139,6 +139,7 @@ Conditions:
 | --- | --- |
 | `shot [NAME]` | Save a screenshot (in `paths.screenshots`) |
 | `dump WHAT FILE` | Write raw memory: `ram` (work RAM), `sram` (the save), `bitmap` (bitmap VRAM), `tiles` (tile VRAM), `oam`, `palette`, `onchip` |
+| `dump vdp DIR` | Write the video chip's memory and pictures of it into the folder DIR, as F9 does: raw VRAM, OAM and palette, tile sheets, the palette, the OAM decoded, and the last frame of every layer (the file list is in the [Readme](../assets/README.md)) |
 | `save-state FILE` / `load-state FILE` | Save or load a savestate (see below) |
 | `assert mem ADDR OP VALUE ["message"]` | End the run with code 4 if the comparison fails |
 | `reboot` | Power-cycle the Loopy (the frame count goes on) |

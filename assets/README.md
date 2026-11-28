@@ -62,12 +62,26 @@ Additionally, these special functions are available.
 | Plug in mouse   | F2           |
 | Capture mouse   | Click window |
 | Release mouse   | F2           |
+| Load state 1-4  | F5-F8        |
+| Save state 1-4  | Shift+F5-F8  |
+| Dump video memory | F9         |
 | Screenshot      | F10          |
 | Fullscreen      | F11          |
 | Reboot          | F12          |
 | Exit            | Esc          |
 
 Screenshots are saved in the same directory as the loaded ROM (or in `[paths] screenshots` / `output` when set). By default, both raw unscaled and aspect ratio corrected images are exported.
+
+F9 writes a folder `loopymse_vdp_<date>_<time>_<n>` in the same place, holding the video chip's memory and pictures of it:
+
+| File | Contents |
+| --- | --- |
+| `tiles.bin`, `bitmap.bin`, `oam.bin`, `palette.bin` | Tile VRAM (64 KB), bitmap VRAM (128 KB), OAM (512 bytes) and the palette (512 bytes), raw, in the console's byte order |
+| `tiles-4bpp.png`, `tiles-8bpp.png` | All of tile VRAM as 8x8 characters, 32 across: 4bpp in shades of grey (the palette is chosen where a character is used), 8bpp in the palette's colours; colour 0 is transparent. The tile maps come first and look like noise |
+| `palette.png` | The 256 palette entries as 16 x 16 swatches |
+| `oam.txt` | Each of the 128 sprites decoded: position, size, character, its place in the tile sheet, palette, flips |
+| `layer-bitmap0.png` ... `layer-bitmap3.png`, `layer-bg0.png`, `layer-bg1.png`, `layer-obj0.png`, `layer-obj1.png` | The last frame as each layer drew it, transparent where it drew nothing |
+| `screen-a.png`, `screen-b.png`, `display.png` | The two screens the layers are combined into, and the final picture |
 
 The game's save (SRAM) is kept in `<rom name>.sav` beside the ROM, or in `[paths] output`, or in the file named by `[cart] sram`. It is written whenever it changes, checked once a second, and when the emulator closes.
 

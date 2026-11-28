@@ -145,6 +145,16 @@ static void get_tilemap_info(TilemapInfo& info)
 	}
 }
 
+uint32_t char_base(bool is_8bit)
+{
+	//The same addressing as draw_bg and draw_obj: 8bpp characters follow the
+	//maps, 4bpp ones are further moved by the tile base (512 bytes a step)
+	TilemapInfo tilemap;
+	get_tilemap_info(tilemap);
+	uint32_t base = is_8bit ? tilemap.data_start : tilemap.data_start + (vdp.tilebase << 9);
+	return base & 0xFFFF;
+}
+
 static void draw_bg(int index, int screen_y)
 {
 	if (!vdp.layer_ctrl.bg_enable[index])

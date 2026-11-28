@@ -31,17 +31,18 @@ VDP vdp;
 //NTSC raster timing: a line is 1365 VDP cycles and a frame 263 lines. The
 //active part of a line, HCOUNT 0 to 0x101 at 4 VDP cycles a step, takes 1029
 //cycles; then HCOUNT jumps to 0x1AC for the blanking, and VCOUNT counts up.
-//LoopyProbe measured a frame on a console at 267,892.4 CPU cycles, 0.17% more
-//than the nominal clocks (21.477272 MHz VDP, 16 MHz CPU) give. The emulator
-//keeps the CPU at 16 MHz, everything else is timed by it, so frames run at
-//59.73 a second.
+//LoopyProbe measured a frame on two consoles at 267,892.4 and 267,767.4 CPU
+//cycles, 0.17% and 0.12% more than the nominal clocks (21.477272 MHz VDP,
+//16 MHz CPU) give; the CPU's clock varies from unit to unit. The emulator
+//uses their mean, 267,829.9. It keeps the CPU at 16 MHz, everything else is
+//timed by it, so frames run at 59.74 a second.
 constexpr static int LINES_PER_FRAME = 263;
 constexpr static int VDP_CYCLES_PER_LINE = 1365;
 constexpr static int VDP_ACTIVE_CYCLES = 1029;
-//Ten frames (3,589,950 VDP cycles) are 2,678,924 CPU cycles
+//Ten frames (3,589,950 VDP cycles) are 2,678,299 CPU cycles
 constexpr static int REBASE_FRAMES = 10;
 constexpr static int64_t VDP_REBASE = (int64_t)VDP_CYCLES_PER_LINE * LINES_PER_FRAME * REBASE_FRAMES;
-constexpr static int64_t CPU_REBASE = 2678924;
+constexpr static int64_t CPU_REBASE = 2678299;
 
 static int64_t vdp_to_cpu(int64_t vdp_cycles)
 {
@@ -554,7 +555,9 @@ void start_frame()
 	vdp.frame_ended = false;
 	if (raster_warn) report_raster_writes();
 
-	constexpr static int BUFFER_SIZE = DISPLAY_WIDTH * DISPLAY_HEIGHT;
+	//In bytes: the buffers hold 16-bit pixels (this used to clear only the top
+	//half, so the layer pictures kept old pixels below it)
+	constexpr static int BUFFER_SIZE = DISPLAY_WIDTH * DISPLAY_HEIGHT * sizeof(uint16_t);
 
 	//Clear the output buffers
 	for (int i = 0; i < 2; i++)
@@ -587,6 +590,26 @@ int get_display_scanlines()
 uint16_t* get_display_output()
 {
 	return vdp.display_output.get();
+}
+
+const uint16_t* get_layer_output(Layer layer)
+{
+	int i = (int)layer;
+	if (i <= (int)Layer::Bitmap3) return vdp.bitmap_output[i].get();
+	if (i <= (int)Layer::Bg1) return vdp.bg_output[i - (int)Layer::Bg0].get();
+	if (i <= (int)Layer::Obj1) return vdp.obj_output[i - (int)Layer::Obj0].get();
+	return vdp.screen_output[i - (int)Layer::ScreenA].get();
+}
+
+ObjLayout get_obj_layout()
+{
+	ObjLayout layout;
+	layout.id_offset = vdp.obj_ctrl.id_offs;
+	layout.char_offset[0] = vdp.obj_ctrl.tile_index_offs[0] << 8;
+	layout.char_offset[1] = vdp.obj_ctrl.tile_index_offs[1] << 8;
+	layout.is_8bit = vdp.obj_ctrl.is_8bit != 0;
+	layout.char_base = Renderer::char_base(layout.is_8bit);
+	return layout;
 }
 
 //Private internal use only! Screenshots should use get_display_output()

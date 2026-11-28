@@ -32,6 +32,7 @@
 #include "config.h"
 #include "options.h"
 #include "recorder.h"
+#include "vdpdump.h"
 
 #define PRESCALE_FACTOR 4
 #define MAX_WINDOW_INT_SCALE 10
@@ -667,6 +668,13 @@ bool dump_memory(const std::string& what, const std::string& name, std::string& 
 		{"tiles", Video::TILE_VRAM_START, Video::TILE_VRAM_SIZE}, {"oam", Video::OAM_START, Video::OAM_SIZE},
 		{"palette", Video::PALETTE_START, Video::PALETTE_SIZE},   {"onchip", 0x0F000000, 0x400},
 	};
+	if (what == "vdp")
+	{
+		fs::path dir = output_file(name);
+		if (!VdpDump::write(dir, error)) return false;
+		Log::info("[Automation] dumped the VDP to %s", dir.string().c_str());
+		return true;
+	}
 	std::vector<uint8_t> data;
 	if (what == "sram")
 	{
@@ -685,7 +693,7 @@ bool dump_memory(const std::string& what, const std::string& name, std::string& 
 		}
 		if (!region)
 		{
-			error = "unknown dump '" + what + "' (ram sram bitmap tiles oam palette onchip)";
+			error = "unknown dump '" + what + "' (ram sram bitmap tiles oam palette onchip vdp)";
 			return false;
 		}
 		data.resize(region->size);
@@ -820,6 +828,22 @@ void handle_event(SDL_Event& e)
 				{
 					// Export both scaled and original, let user decide which they want
 					SDL::screenshot(type, path());
+				}
+			}
+			break;
+		case SDLK_F9:
+			// Video memory, OAM and the layers, into a new folder beside the screenshots
+			if (config.cart.is_loaded())
+			{
+				fs::path dir = shot_dir / imagew::make_unique_name("loopymse_vdp_");
+				std::string error;
+				if (VdpDump::write(dir, error))
+				{
+					Log::info("VDP dumped to %s", dir.string().c_str());
+				}
+				else
+				{
+					Log::error("VDP dump: %s", error.c_str());
 				}
 			}
 			break;
@@ -1181,7 +1205,7 @@ int main(int argc, char** argv)
 	SDL::initialize(args, title_suffix);
 
 	const uint64_t freq = SDL_GetPerformanceFrequency();
-	//Real time is the Loopy's own frame rate (59.73 frames a second)
+	//Real time is the Loopy's own frame rate (59.74 frames a second)
 	const double FRAMERATE = Video::get_frame_rate();
 	const uint64_t ticks_per_display_frame = (uint64_t)(freq / FRAMERATE);
 	constexpr uint64_t MAX_LAG_FRAMES = 5;

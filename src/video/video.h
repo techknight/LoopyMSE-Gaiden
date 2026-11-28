@@ -69,7 +69,7 @@ void start_frame();
 bool check_frame_end();
 int get_display_scanlines();
 int get_vcount();
-// Emulated frames per emulated second (59.73)
+// Emulated frames per emulated second (59.74)
 double get_frame_rate();
 // Report palette and OAM writes that land on a line being drawn
 void set_raster_warnings(bool enabled);
@@ -77,6 +77,33 @@ void set_raster_warnings(bool enabled);
 void set_raster_artifacts(bool enabled);
 uint16_t get_background_color();
 uint16_t* get_display_output();
+
+// For VDP dumps: the last frame's picture of one layer, DISPLAY_WIDTH wide and
+// get_display_scanlines() tall, RGB555 with bit 15 set where the layer drew
+enum class Layer
+{
+	Bitmap0,
+	Bitmap1,
+	Bitmap2,
+	Bitmap3,
+	Bg0,
+	Bg1,
+	Obj0,
+	Obj1,
+	ScreenA,
+	ScreenB
+};
+const uint16_t* get_layer_output(Layer layer);
+
+// How OAM entries map to the OBJ layers and to characters in tile VRAM
+struct ObjLayout
+{
+	int id_offset;		 // entry n belongs to OBJ layer 1 when ((n - id_offset) & 0xFF) >= OBJ_COUNT
+	int char_offset[2];	 // added to an entry's character number, per OBJ layer
+	bool is_8bit;		 // characters are 64 bytes (8bpp) instead of 32 (4bpp)
+	uint32_t char_base;	 // tile VRAM offset of character 0
+};
+ObjLayout get_obj_layout();
 
 //Private internal use only! Screenshots should use get_display_output()
 void dump_all_bmps();
