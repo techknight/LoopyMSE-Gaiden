@@ -113,7 +113,7 @@ A past `@FRAME` runs immediately.
 | `assert mem[.b\|.w\|.l] ADDR OP VALUE ["msg"]` | no | false: exit code 4 |
 | `shot [NAME]` | no | PNG of the raw picture (256 x 224 or 240) |
 | `dump WHAT FILE` | no | raw bytes; WHAT = ram sram bitmap tiles oam palette onchip |
-| `dump vdp DIR` | no | folder: tiles/bitmap/oam/palette .bin, tiles-4bpp.png, tiles-8bpp.png, palette.png, oam.txt, layer-*.png, screen-a/b.png, display.png |
+| `dump vdp DIR` | no | folder: tiles/bitmap/oam/palette .bin, tiles-4bpp.png, tiles-8bpp.png, palette.png, oam.txt, registers.txt, layer-*.png, screen-a/b.png, display.png |
 | `save-state FILE` / `load-state FILE` | no | failure: exit code 1 |
 | `reboot` | no | |
 | `speed X` | no | 0 = unlimited |
@@ -197,7 +197,7 @@ dumps, `save-state`, `cart.sram`) go into `paths.output` when it is set.
 | Unimplemented hardware used | grep the log for `[UNIMPLEMENTED]` and `[FAULT]`, or `--strict` |
 | Where CPU time goes | `--profile p.txt --profile.from=A --profile.to=B` (`ADDR cycles` lines); add `--timing.model=console` for console-like costs |
 | Memory contents | `dump ram ram.bin` (work RAM at 0x09000000, 512 KB) |
-| What the video chip holds | `dump vdp DIR`: tile sheets, OAM decoded (`oam.txt`), each layer of the last frame as a PNG |
+| What the video chip holds | `dump vdp DIR`: tile sheets, OAM decoded (`oam.txt`), every VDP register (`registers.txt`: `ADDR NAME VALUE` lines), each layer of the last frame as a PNG |
 | Video and sound | `--record out.mp4`, or `--record.audio=a.wav`, `--record.frames=DIR` |
 
 ## Pitfalls

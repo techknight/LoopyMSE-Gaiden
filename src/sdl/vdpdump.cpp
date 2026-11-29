@@ -157,6 +157,32 @@ static bool oam_text(const fs::path& path, const std::vector<uint8_t>& oam, std:
 	return true;
 }
 
+// One line per VDP register: what a program would read back
+static bool registers_text(const fs::path& path, std::string& error)
+{
+	FILE* f = fopen(path.string().c_str(), "wb");
+	if (!f)
+	{
+		error = "cannot write " + path.string();
+		return false;
+	}
+	fprintf(
+		f,
+		"# VDP registers as a program reads them back, named as in kasami's homebrew\n"
+		"# template (include/loopy/vdp.h). SYNC_IRQ_CTRL and UNK_60000 are write-only:\n"
+		"# they show the value last written. TRIGGER (0x0C058006) is a strobe and keeps\n"
+		"# no value. UNK_5E000 bit 0 is the bitmap fast mode. HCOUNT and VCOUNT are where\n"
+		"# the picture was when the dump was taken.\n"
+		"#   address name             value\n"
+	);
+	for (const auto& r : Video::get_registers())
+	{
+		fprintf(f, "0x%08X  %-15s  0x%04X\n", r.addr, r.name.c_str(), r.value);
+	}
+	fclose(f);
+	return true;
+}
+
 static bool layer_png(const fs::path& path, const uint16_t* source, std::string& error)
 {
 	int lines = Video::get_display_scanlines();
@@ -186,7 +212,8 @@ bool write(const fs::path& dir, std::string& error)
 
 	if (!palette_png(dir / "palette.png", palette, error) ||
 		!tiles_png(dir / "tiles-4bpp.png", tiles, palette, false, error) ||
-		!tiles_png(dir / "tiles-8bpp.png", tiles, palette, true, error) || !oam_text(dir / "oam.txt", oam, error))
+		!tiles_png(dir / "tiles-8bpp.png", tiles, palette, true, error) || !oam_text(dir / "oam.txt", oam, error) ||
+		!registers_text(dir / "registers.txt", error))
 	{
 		return false;
 	}

@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "core/state.h"
 
@@ -104,6 +105,17 @@ struct ObjLayout
 	uint32_t char_base;	 // tile VRAM offset of character 0
 };
 ObjLayout get_obj_layout();
+
+// For VDP dumps: every VDP register as a program reads it back, named as in
+// kasami's homebrew template (include/loopy/vdp.h). Write-only ones show the
+// value last written; the TRIGGER strobe (0x0C058006) keeps none and is left out.
+struct Register
+{
+	std::string name;
+	uint32_t addr;	// in the 0x0C05xxxx mirror programs use
+	uint16_t value;
+};
+std::vector<Register> get_registers();
 
 //Private internal use only! Screenshots should use get_display_output()
 void dump_all_bmps();

@@ -612,6 +612,63 @@ ObjLayout get_obj_layout()
 	return layout;
 }
 
+std::vector<Register> get_registers()
+{
+	constexpr uint32_t MIRROR = 0x08000000;	 // 0x0405xxxx is 0x0C05xxxx to programs
+	std::vector<Register> regs;
+	auto add = [&](const std::string& name, uint32_t start, uint32_t offset, uint16_t value)
+	{ regs.push_back({name, (start + offset) | MIRROR, value}); };
+	auto indexed = [](const char* name, int i) { return std::string(name) + "[" + std::to_string(i) + "]"; };
+
+	add("MODE", CTRL_REG_START, 0x000, ctrl_read16(0x000));
+	add("HCOUNT", CTRL_REG_START, 0x002, ctrl_read16(0x002));
+	add("VCOUNT", CTRL_REG_START, 0x004, ctrl_read16(0x004));
+	add("SYNC_IRQ_CTRL", CTRL_REG_START, 0x008,
+		(uint16_t)(vdp.sync_irq_ctrl.irq1_enable | vdp.sync_irq_ctrl.irq1_source << 1));
+
+	static const char* BM_REGS[6] = {"BM_SCROLLX", "BM_SCROLLY", "BM_SCREENX", "BM_SCREENY", "BM_WIDTH", "BM_HEIGHT"};
+	for (int r = 0; r < 6; r++)
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			uint32_t offset = r * 8 + i * 2;
+			add(indexed(BM_REGS[r], i), BITMAP_REG_START, offset, bitmap_reg_read16(offset));
+		}
+	}
+	add("BM_CTRL", BITMAP_REG_START, 0x030, bitmap_reg_read16(0x030));
+	add("BM_SUBPAL", BITMAP_REG_START, 0x040, bitmap_reg_read16(0x040));
+	for (int i = 0; i < 4; i++)
+		add(indexed("BM_COL_LATCH", i), BITMAP_REG_START, 0x050 + i * 2, bitmap_reg_read16(0x050 + i * 2));
+
+	add("BG_CTRL", BGOBJ_REG_START, 0x000, bgobj_read16(0x000));
+	for (int i = 0; i < 4; i++)
+		add(indexed("BG_SCROLL", i), BGOBJ_REG_START, 0x002 + i * 2, bgobj_read16(0x002 + i * 2));
+	for (int i = 0; i < 2; i++)
+		add(indexed("BG_SUBPAL", i), BGOBJ_REG_START, 0x00A + i * 2, bgobj_read16(0x00A + i * 2));
+	add("OBJ_CTRL", BGOBJ_REG_START, 0x010, bgobj_read16(0x010));
+	for (int i = 0; i < 2; i++)
+		add(indexed("OBJ_SUBPAL", i), BGOBJ_REG_START, 0x012 + i * 2, bgobj_read16(0x012 + i * 2));
+	add("CHARBASE", BGOBJ_REG_START, 0x020, bgobj_read16(0x020));
+
+	add("BLEND", DISPLAY_REG_START, 0x000, display_read16(0x000));
+	add("LAYER_CTRL", DISPLAY_REG_START, 0x002, display_read16(0x002));
+	add("SCREENPRIO", DISPLAY_REG_START, 0x004, display_read16(0x004));
+	add("BACKDROP_B", DISPLAY_REG_START, 0x006, display_read16(0x006));
+	add("BACKDROP_A", DISPLAY_REG_START, 0x008, display_read16(0x008));
+	add("CAPTURE_CTRL", DISPLAY_REG_START, 0x00A, display_read16(0x00A));
+
+	static const char* IRQ_REGS[3] = {"IRQ0_NMI_CTRL", "IRQ0_HCMP", "IRQ0_VCMP"};
+	for (int r = 0; r < 3; r++) add(IRQ_REGS[r], IRQ_REG_START, r * 2, irq_read16(r * 2));
+
+	static const char* FILL_REGS[3] = {"UNK_5E000", "BM_FILL_MASK", "BM_FILL_VALUE"};
+	for (int r = 0; r < 3; r++) add(FILL_REGS[r], DMA_CTRL_START, r * 2, dma_ctrl_read16(r * 2));
+
+	add("UNK_60000", SYSCTL_START, 0x000, vdp.sync_calibrate);
+	for (int i = 0; i < 2; i++)
+		add(indexed("RASTER_DEBUG", i), SYSCTL_START, 0x002 + i * 2, sysctl_read16(0x002 + i * 2));
+	return regs;
+}
+
 //Private internal use only! Screenshots should use get_display_output()
 void dump_current_frame(std::string bmp_path)
 {

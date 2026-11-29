@@ -30,8 +30,8 @@ Based on LoopyMSE 0.5.3.
 - Serial port logs, write watches, an I/O register trace, raster warnings,
   and a strict mode for unimplemented hardware.
 - Video memory dumps (F9, or `dump vdp DIR`): raw VRAM, OAM and palette,
-  tile sheets, the palette, the OAM decoded, and the last frame of every
-  layer as pictures.
+  tile sheets, the palette, the OAM decoded, every VDP register, and the
+  last frame of every layer as pictures.
 - A CPU profile per program address, and a console timing model built from
   hardware measurements (`timing.model=console`); BIOS code runs at on-chip
   speed in it, as LoopyProbe measured.

@@ -80,6 +80,7 @@ F9 writes a folder `loopymse_vdp_<date>_<time>_<n>` in the same place, holding t
 | `tiles-4bpp.png`, `tiles-8bpp.png` | All of tile VRAM as 8x8 characters, 32 across: 4bpp in shades of grey (the palette is chosen where a character is used), 8bpp in the palette's colours; colour 0 is transparent. The tile maps come first and look like noise |
 | `palette.png` | The 256 palette entries as 16 x 16 swatches |
 | `oam.txt` | Each of the 128 sprites decoded: position, size, character, its place in the tile sheet, palette, flips |
+| `registers.txt` | Every VDP register (layer control, scrolls, bitmap windows, palettes, blending, backdrops...) with its address and value, named as in kasami's homebrew template |
 | `layer-bitmap0.png` ... `layer-bitmap3.png`, `layer-bg0.png`, `layer-bg1.png`, `layer-obj0.png`, `layer-obj1.png` | The last frame as each layer drew it, transparent where it drew nothing |
 | `screen-a.png`, `screen-b.png`, `display.png` | The two screens the layers are combined into, and the final picture |
 
