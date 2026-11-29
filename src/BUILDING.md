@@ -20,9 +20,11 @@ Either compiler works:
   and run the two commands above; CMake picks the Visual Studio generator.
   The program is a console program, so its log appears in the terminal you
   start it from.
-- **MSYS2 MinGW64**: install the toolchain with
-  `pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake`, then add
-  `-G "MinGW Makefiles"` to the configure command.
+- **MSYS2 UCRT64** (what the automated builds use): in the MSYS2 UCRT64
+  shell, install the toolchain with `pacman -S mingw-w64-ucrt-x86_64-toolchain
+  mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make`, then add
+  `-G "MinGW Makefiles"` to the configure command. The program needs the
+  Universal C Runtime, which Windows 10 and 11 include.
 
 ## macOS
 

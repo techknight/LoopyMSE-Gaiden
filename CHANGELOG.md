@@ -96,3 +96,8 @@ Based on LoopyMSE 0.5.3.
   way.
 - The save file is only rewritten when it has changed.
 - An empty value in the ini file no longer discards the whole file.
+
+### Builds
+- The Windows build is made with MSYS2's UCRT64 environment instead of the
+  deprecated MINGW64. It uses the Universal C Runtime, part of Windows 10
+  and 11; older Windows needs Microsoft's Universal C Runtime update.
