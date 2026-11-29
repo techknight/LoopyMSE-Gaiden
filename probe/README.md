@@ -1,7 +1,7 @@
 # LoopyProbe
 
 A Casio Loopy homebrew ROM that measures, on a real console, the behaviour
-LoopyMSE-Enhanced and the hardware reference (the *Casio Loopy Hardware
+LoopyMSE-Gaiden and the hardware reference (the *Casio Loopy Hardware
 Megadoc*) disagree on. It logs every result to the cartridge's save RAM (so
 the `.sav` can be dumped and decoded) and shows its progress on screen. The
 same ROM run in the emulator gives the emulator's answers, so the two
@@ -19,7 +19,7 @@ reports compare line for line.
 
 The second console ran without a mouse (questions 1-4 only); its answers to
 2-4 are the first one's (memory costs exactly, raster capture counts within
-a few percent). LoopyMSE-Enhanced follows the consoles' answers since;
+a few percent). LoopyMSE-Gaiden follows the consoles' answers since;
 `results/emulator*` are runs of the emulator after the change.
 
 How:
@@ -65,10 +65,10 @@ pressed and released.
 ## Building
 
 In WSL with the Wonderful toolchain (`gcc-sh-elf` 13.1, picolibc) in
-`/opt/wonderful` or `~/wonderful`:
+`/opt/wonderful` or `~/wonderful`, from the repository's root:
 
 ```
-wsl -e bash /mnt/g/LoopyMSE-Enhanced/probe/build.sh
+wsl -e bash probe/build.sh
 ```
 
 This makes `probe/LoopyProbe.bin` (big-endian, what LoopyMSE and the Floopy
@@ -188,7 +188,7 @@ LoopyMSE probe/LoopyProbe.bin ... --timing.model=console --out probe/results/emu
 
 ```
 python probe/decode_probe.py probe/results/emulator/LoopyProbe.sav
-python probe/decode_probe.py probe/results/hardware/LoopyProbe.sav -v > probe/results/hardware/report.txt
+python probe/decode_probe.py probe/results/hardware/LoopyProbe.sav -v -o probe/results/hardware/report.txt
 ```
 
 Standard library only. It finds the log anywhere in the file, in either
@@ -223,7 +223,9 @@ originals are not in the repository. Colours in a photograph are the TV's
 and the camera's (test 5's photograph lost most of its red, while the
 capture shows the bars unchanged): the capture lines in the report are the
 exact colours. The built `LoopyProbe.bin` is kept in the repository too, so the
-probe can be flashed without building it.
+probe can be flashed without building it. The consoles ran the build of
+Nov 16 2026 (the date in their reports); the current one differs from it
+only in the emulator's name, on the title screen and in the header.
 
 ## SRAM log
 

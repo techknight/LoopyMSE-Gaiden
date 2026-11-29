@@ -58,7 +58,7 @@ REF_FRAME = 1365 * 263 * CPU_HZ / VDP_HZ          # 267,441.6 CPU cycles
 REF_LINE = 1365 * CPU_HZ / VDP_HZ                 # 1,016.9
 OLD_FRAME = 266_419                               # LoopyMSE before (60.06 Hz)
 OLD_LINE = OLD_FRAME / 263
-# Consoles measured so far (results/hardware*); LoopyMSE-Enhanced uses their mean
+# Consoles measured so far (results/hardware*); LoopyMSE-Gaiden uses their mean
 CONSOLE_FRAMES = {"results/hardware": 267_892.4, "results/hardware-2": 267_767.4}
 EMULATOR_FRAME = 267_829.9
 
@@ -240,7 +240,7 @@ def q1_frame(log):
     lo, hi = min(CONSOLE_FRAMES.values()), max(CONSOLE_FRAMES.values())
     measured = ", ".join(f"{v:,.1f}" for v in CONSOLE_FRAMES.values())
     if abs(per - EMULATOR_FRAME) <= 2:
-        what = (f"LoopyMSE-Enhanced's timing (the mean of the consoles measured: {measured}), "
+        what = (f"LoopyMSE-Gaiden's timing (the mean of the consoles measured: {measured}), "
                 "not the reference")
     elif abs(per - REF_FRAME) <= 50:
         what = "matches the reference"

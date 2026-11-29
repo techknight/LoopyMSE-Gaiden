@@ -1,4 +1,4 @@
-# Building LoopyMSE-Enhanced
+# Building LoopyMSE-Gaiden
 
 You need CMake 3.30 or newer and a C++17 compiler. SDL2 and SDL2_image are
 fetched and built by CMake itself; there are no other dependencies.

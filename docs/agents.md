@@ -1,7 +1,7 @@
-# LoopyMSE-Enhanced: reference for AI agents
+# LoopyMSE-Gaiden: reference for AI agents
 
 This page is written for AI agents that run Casio Loopy programs in
-LoopyMSE-Enhanced to build, test or study them. It is dense on purpose:
+LoopyMSE-Gaiden to build, test or study them. It is dense on purpose:
 exact syntax, exact output formats, and the rules that decide whether a run
 means what you think it means. The human-oriented guide is
 [automation.md](automation.md). The authoritative list of settings is the

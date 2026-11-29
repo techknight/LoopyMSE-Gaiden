@@ -1,4 +1,4 @@
-// LoopyProbe: measures the Casio Loopy behaviour LoopyMSE-Enhanced and the
+// LoopyProbe: measures the Casio Loopy behaviour LoopyMSE-Gaiden and the
 // hardware reference disagree on, and logs it to cartridge SRAM.
 // Copyright (C) 2026 Derek Quenneville
 // SPDX-License-Identifier: GPL-2.0-or-later

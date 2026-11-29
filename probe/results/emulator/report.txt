@@ -1,5 +1,5 @@
-G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 827 records
-  built Nov 16 2026 12:22:27; phase reached: 254 (done), step 0x00 (working)
+results/emulator/LoopyProbe.sav: LoopyProbe log v1, 827 records
+  built Nov 29 2026 01:09:16; phase reached: 254 (done), step 0x00 (working)
   flags: done, mouse present
   WCR3 at boot: A800; vertical blanks counted at the last phase change: 4416
   phases logged (at vertical blank): 1 (1), 2 (20), 3 (130), 4 (155), 5 (180), 6 (199), 10 (445), 11 (476), 12 (796), 13 (1116), 14 (1376), 15 (1636), 16 (1896), 17 (2276), 18 (2776), 19 (3156), 20 (3656), 21 (4036), 254 (4416)
@@ -13,7 +13,7 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
    8 frame(s): 2,142,639 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
   64 frame(s): 17,141,111 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,425 cycles a frame in vblank
   reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
-  => frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  => frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Gaiden's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
 
 == Q2: HCOUNT and VCOUNT ==
 
@@ -224,7 +224,7 @@ G:\LoopyMSE-Enhanced\probe\results\emulator\LoopyProbe.sav: LoopyProbe log v1, 8
   => no counts accumulate with the pad scan also armed (the emulator's model)
 
 == verdicts ==
-  Q1: frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  Q1: frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Gaiden's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
   Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
   Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
   Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)

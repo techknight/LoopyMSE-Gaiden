@@ -5,9 +5,9 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
 
 project (LoopyMSE LANGUAGES C CXX ASM)
-set (PROJECT_VERSION 0.5.3-enhanced.1)
-set (PROJECT_DESCRIPTION "LoopyMSE-Enhanced")
-set (PROJECT_HOMEPAGE_URL "https://github.com/techknight/LoopyMSE-Enhanced")
+set (PROJECT_VERSION 0.5.3-gaiden.1)
+set (PROJECT_DESCRIPTION "LoopyMSE-Gaiden")
+set (PROJECT_HOMEPAGE_URL "https://github.com/techknight/LoopyMSE-Gaiden")
 set (PROJECT_ORG "LoopyMSE")
 
 string (REPLACE "/DNDEBUG" "" CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")

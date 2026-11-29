@@ -1,6 +1,6 @@
 # Tools
 
-Small helpers for driving LoopyMSE-Enhanced from other programs. See
+Small helpers for driving LoopyMSE-Gaiden from other programs. See
 [docs/automation.md](../docs/automation.md) for the command language.
 
 - **loopymse_control.py**: a Python client for the control channel

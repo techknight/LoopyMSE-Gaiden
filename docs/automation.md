@@ -1,6 +1,6 @@
 # Automation
 
-LoopyMSE-Enhanced can run a Loopy program with nobody at the keyboard: a
+LoopyMSE-Gaiden can run a Loopy program with nobody at the keyboard: a
 **script** file, or a **control channel** on stdin, drives the pad and the
 mouse frame by frame, waits for things to happen inside the machine, takes
 screenshots and ends the run with an exit code. No window has to be visible

@@ -1,4 +1,4 @@
-# LoopyMSE-Enhanced
+# LoopyMSE-Gaiden
 
 ## Prerequisites
 

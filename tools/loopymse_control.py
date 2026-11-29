@@ -1,4 +1,4 @@
-"""Drive LoopyMSE-Enhanced over its control channel (stdin/stdout).
+"""Drive LoopyMSE-Gaiden over its control channel (stdin/stdout).
 
     from loopymse_control import LoopyMSE
 

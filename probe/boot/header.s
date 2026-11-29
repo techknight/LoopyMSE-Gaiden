@@ -11,5 +11,5 @@
 	! 100 bytes available. Pad first 4 for nice alignment.
 	.section .header.copyright
 	.long 0
-	.asciz "LoopyProbe for LoopyMSE-Enhanced"
+	.asciz "LoopyProbe for LoopyMSE-Gaiden"
 	.asciz "log LMPB v1"

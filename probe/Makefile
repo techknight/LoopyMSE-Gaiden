@@ -1,4 +1,4 @@
-# LoopyProbe for the Casio Loopy: a hardware probe for LoopyMSE-Enhanced.
+# LoopyProbe for the Casio Loopy: a hardware probe for LoopyMSE-Gaiden.
 #
 # Produces LoopyProbe.bin (big-endian, as LoopyMSE and the Floopy Drive take
 # it) and LoopyProbe.elf. Build with build.sh (WSL), which finds the

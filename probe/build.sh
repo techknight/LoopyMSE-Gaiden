@@ -5,9 +5,9 @@
 # it normally lives, then builds. When the tree is on a Windows drive
 # (/mnt/...), the build runs against a WSL-native copy instead: drvfs is
 # slow enough that copying the tree twice is still faster than compiling
-# on it. From Windows:
+# on it. From Windows, in the repository's root:
 #
-#     wsl -e bash /mnt/g/LoopyMSE-Enhanced/probe/build.sh
+#     wsl -e bash probe/build.sh
 #
 # Usage: build.sh [make args...]   (e.g. clean)
 set -e

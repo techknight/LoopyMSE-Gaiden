@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Start LoopyMSE-Enhanced without disturbing the desktop, wait for it, and
+Start LoopyMSE-Gaiden without disturbing the desktop, wait for it, and
 return its exit code.
 
 .DESCRIPTION

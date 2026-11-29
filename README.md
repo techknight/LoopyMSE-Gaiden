@@ -1,9 +1,10 @@
-# LoopyMSE-Enhanced
+# LoopyMSE-Gaiden
 
 A Casio Loopy emulator, based on [LoopyMSE](https://github.com/LoopyMSE/LoopyMSE),
 with the XN-110 mouse, scripted and remote-controlled runs that need no screen,
 CPU profiling and a measured console timing model, aimed at playing the
-library and at developing new Loopy software.
+library and at developing new Loopy software. *Gaiden* (外伝) is Japanese for
+"side story": this is a side branch of LoopyMSE, which remains the main line.
 
 Everything LoopyMSE does:
 - Runs all commercial games, with sound
@@ -35,7 +36,7 @@ Plus:
 
 > When I was porting titles as part of the [Sticker Shock](https://loopystickershock.com) project, I
 > made several versions of LoopyMSE that implemented the above features in
-> various ways. LoopyMSE-Enhanced is an attempt to bring all of those
+> various ways. LoopyMSE-Gaiden is an attempt to bring all of those
 > features that I relied on to other people, and to make it convenient
 > for players to try games that use the mouse. - Derek Q
 

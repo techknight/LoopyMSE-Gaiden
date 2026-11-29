@@ -1,4 +1,4 @@
-// LoopyProbe: measures what LoopyMSE-Enhanced and the hardware reference
+// LoopyProbe: measures what LoopyMSE-Gaiden and the hardware reference
 // disagree on, on a real Casio Loopy, and logs it to the cartridge's SRAM.
 // Copyright (C) 2026 Derek Quenneville
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -54,7 +54,7 @@ static void Boot(void)
 	Title("");
 	Textf(TEXT_X, ROW(1), 2, C_YELLOW, "LOOPYPROBE");
 	Line(3, C_INK, "MEASURES THIS CONSOLE FOR THE");
-	Line(4, C_INK, "LOOPYMSE-ENHANCED EMULATOR.");
+	Line(4, C_INK, "LOOPYMSE-GAIDEN EMULATOR.");
 	Line(5, C_INK, "PLUG IN THE XN-110 MOUSE NOW IF YOU");
 	Line(6, C_INK, "HAVE ONE (IN PLACE OF THE PAD).");
 	Line(7, C_INK, "IT WAITS FOR A BUTTON BEFORE EACH STEP.");

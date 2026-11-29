@@ -1,5 +1,5 @@
-G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe log v1, 827 records
-  built Nov 16 2026 12:22:27; phase reached: 254 (done), step 0x00 (working)
+results/emulator-console/LoopyProbe.sav: LoopyProbe log v1, 827 records
+  built Nov 29 2026 01:09:16; phase reached: 254 (done), step 0x00 (working)
   flags: done, mouse present
   WCR3 at boot: A800; vertical blanks counted at the last phase change: 4416
   phases logged (at vertical blank): 1 (1), 2 (20), 3 (130), 4 (155), 5 (180), 6 (199), 10 (445), 11 (476), 12 (796), 13 (1116), 14 (1376), 15 (1636), 16 (1896), 17 (2276), 18 (2776), 19 (3156), 20 (3656), 21 (4036), 254 (4416)
@@ -8,12 +8,12 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
    1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
    1 frame(s):   267,843 cycles =   267,843.0 a frame (59.7365 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
    1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
-   1 frame(s):   267,818 cycles =   267,818.0 a frame (59.7421 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+   1 frame(s):   267,843 cycles =   267,843.0 a frame (59.7365 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
    8 frame(s): 2,142,648 cycles =   267,831.0 a frame (59.7392 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
-   8 frame(s): 2,142,646 cycles =   267,830.8 a frame (59.7392 Hz at 16 MHz), 263.00 lines a frame,   23,421 cycles a frame in vblank
-  64 frame(s): 17,141,099 cycles =   267,829.7 a frame (59.7395 Hz at 16 MHz), 263.00 lines a frame,   23,422 cycles a frame in vblank
+   8 frame(s): 2,142,648 cycles =   267,831.0 a frame (59.7392 Hz at 16 MHz), 263.00 lines a frame,   23,424 cycles a frame in vblank
+  64 frame(s): 17,141,112 cycles =   267,829.9 a frame (59.7394 Hz at 16 MHz), 263.00 lines a frame,   23,419 cycles a frame in vblank
   reference: 267,441.8 cycles (1365 x 263 VDP cycles at 21.477272 MHz, 59.826 Hz); old emulator: 266,419 (60.06 Hz)
-  => frame period 267,829.7 cycles (+1450 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  => frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Gaiden's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
 
 == Q2: HCOUNT and VCOUNT ==
 
@@ -23,29 +23,29 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
   HCOUNT runs (gaps up to 16 merged): 000-101 (258 seen), 1AC-1FF (84 seen)
   338 forward jumps (max before 101, min after 1AC); 338 wraps (max before 1FF, min after 000)
     wrap: V 0EC->0EC  H 1FE->007  (28 cycles apart)
-    jump: V 0EC->0ED  H 0FB->1B0  (28 cycles apart)
-    wrap: V 0ED->0ED  H 1FB->004  (28 cycles apart)
+    jump: V 0EC->0ED  H 0FB->1AF  (28 cycles apart)
+    wrap: V 0ED->0ED  H 1FA->004  (28 cycles apart)
     jump: V 0ED->0ED  H 0F8->1AC  (28 cycles apart)
     wrap: V 0EE->0EE  H 1F7->000  (28 cycles apart)
-    jump: V 0EE->0EF  H 0FE->1B2  (28 cycles apart)
+    jump: V 0EE->0EF  H 0FD->1B2  (28 cycles apart)
     wrap: V 0EF->0EF  H 1FD->006  (28 cycles apart)
-    jump: V 0EF->1E9  H 0FB->1AF  (28 cycles apart)
+    jump: V 0EF->1E9  H 0FA->1AE  (28 cycles apart)
   VCOUNT: 338 changes, 263 distinct values, 2 not +1
-    a +1 change came between samples with HCOUNT 0F8-1AC before and 1AD-1B6 after (VCOUNT is read first)
-    VCOUNT 0EF -> 1E9 (HCOUNT 0FB -> 1AF)
-    VCOUNT 0EF -> 1E9 (HCOUNT 101 -> 1B5)
+    a +1 change came between samples with HCOUNT 0F8-1AD before and 1AD-1B6 after (VCOUNT is read first)
+    VCOUNT 0EF -> 1E9 (HCOUNT 0FA -> 1AE)
+    VCOUNT 0EF -> 1E9 (HCOUNT 100 -> 1B5)
   VCOUNT runs: 000-0EF, 1E9-1FF
   line period 1018.35 cycles over 337 lines (min 1008, max 1037); reference 1016.89, old emulator 1013.00
-    sample    27: V 0EC H 0DF T 94CB | V 0EC H 0E9 T 94E7
-    sample    29: V 0EC H 0F2 T 9503 | V 0EC H 0FB T 951F
-    sample    31: V 0ED H 1B0 T 953B | V 0ED H 1B9 T 9557
-    sample    33: V 0ED H 1C2 T 9573 | V 0ED H 1CC T 958F
-    sample    35: V 0ED H 1D5 T 95AB | V 0ED H 1DE T 95C7
-    sample   136: V 0EF H 0DF T A0B8 | V 0EF H 0E8 T A0D4
-    sample   138: V 0EF H 0F1 T A0F0 | V 0EF H 0FB T A10C
-    sample   140: V 1E9 H 1AF T A128 | V 1E9 H 1B8 T A144
-    sample   142: V 1E9 H 1C2 T A160 | V 1E9 H 1CB T A17C
-    sample   144: V 1E9 H 1D4 T A198 | V 1E9 H 1DE T A1B4
+    sample    27: V 0EC H 0DF T 94CA | V 0EC H 0E8 T 94E6
+    sample    29: V 0EC H 0F2 T 9502 | V 0EC H 0FB T 951E
+    sample    31: V 0ED H 1AF T 953A | V 0ED H 1B9 T 9556
+    sample    33: V 0ED H 1C2 T 9572 | V 0ED H 1CB T 958E
+    sample    35: V 0ED H 1D5 T 95AA | V 0ED H 1DE T 95C6
+    sample   136: V 0EF H 0DE T A0B7 | V 0EF H 0E8 T A0D3
+    sample   138: V 0EF H 0F1 T A0EF | V 0EF H 0FA T A10B
+    sample   140: V 1E9 H 1AE T A127 | V 1E9 H 1B8 T A143
+    sample   142: V 1E9 H 1C1 T A15F | V 1E9 H 1CB T A17B
+    sample   144: V 1E9 H 1D4 T A197 | V 1E9 H 1DD T A1B3
   => 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
 
 -- 224-line mode --
@@ -226,7 +226,7 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
   => no counts accumulate with the pad scan also armed (the emulator's model)
 
 == verdicts ==
-  Q1: frame period 267,829.7 cycles (+1450 ppm from the reference), 263.00 lines: LoopyMSE-Enhanced's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
+  Q1: frame period 267,829.9 cycles (+1451 ppm from the reference), 263.00 lines: LoopyMSE-Gaiden's timing (the mean of the consoles measured: 267,892.4, 267,767.4), not the reference
   Q2: 240 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0EF VCOUNT becomes 1E9 (reference); line 1018.4 cycles
   Q2: 224 lines: HCOUNT runs 000..101 then 1AC..1FF (reference); VCOUNT steps at HCOUNT's jump to 1AC (reference); after line 0DF VCOUNT becomes 1D9 (reference); line 1018.4 cycles
   Q3: BIOS code runs as fast as on-chip RAM (+0.00 cycles a call): 1-cycle fetches, the reference (the old console model charged 3)
@@ -245,39 +245,39 @@ G:\LoopyMSE-Enhanced\probe\results\emulator-console\LoopyProbe.sav: LoopyProbe l
      2  type 20 sub   1  0004 162A 0000 5B80 0107 0000 0000
      3  type 20 sub   1  0004 1643 0000 5B80 0107 0001 0000
      4  type 20 sub   1  0004 162A 0000 5B80 0107 0002 0000
-     5  type 20 sub   1  0004 162A 0000 5B80 0107 0003 0000
+     5  type 20 sub   1  0004 1643 0000 5B80 0107 0003 0000
      6  type 20 sub   8  0020 B1B8 0002 DC04 0838 0004 0000
-     7  type 20 sub   8  0020 B1B6 0002 DBE9 0838 0005 0000
-     8  type 20 sub  64  0105 8D6B 0016 DF67 41C0 0006 0000
+     7  type 20 sub   8  0020 B1B8 0002 DC04 0838 0005 0000
+     8  type 20 sub  64  0105 8D78 0016 DEC5 41C0 0006 0000
      9  type 01 sub   3  0000 0082 0000 0000 0000 0000 0000
     10  type 33 sub 240  0002 00EC 00EC 01FE 0007 001C 0000
-    11  type 33 sub 240  0001 00EC 00ED 00FB 01B0 001C 0000
-    12  type 33 sub 240  0002 00ED 00ED 01FB 0004 001C 0000
+    11  type 33 sub 240  0001 00EC 00ED 00FB 01AF 001C 0000
+    12  type 33 sub 240  0002 00ED 00ED 01FA 0004 001C 0000
     13  type 33 sub 240  0001 00ED 00ED 00F8 01AC 001C 0000
     14  type 33 sub 240  0002 00EE 00EE 01F7 0000 001C 0000
-    15  type 33 sub 240  0001 00EE 00EF 00FE 01B2 001C 0000
+    15  type 33 sub 240  0001 00EE 00EF 00FD 01B2 001C 0000
     16  type 33 sub 240  0002 00EF 00EF 01FD 0006 001C 0000
-    17  type 33 sub 240  0001 00EF 01E9 00FB 01AF 001C 0000
-    18  type 35 sub 240  00EF 01E9 00FB 01AF 0000 0000 0000
-    19  type 35 sub 240  00EF 01E9 0101 01B5 0000 0000 0000
+    17  type 33 sub 240  0001 00EF 01E9 00FA 01AE 001C 0000
+    18  type 35 sub 240  00EF 01E9 00FA 01AE 0000 0000 0000
+    19  type 35 sub 240  00EF 01E9 0100 01B5 0000 0000 0000
     20  type 30 sub 240  3000 0156 0000 01FF 0101 01AC 0000
     21  type 31 sub 240  0000 0101 0102 0000 0000 0000 0000
     22  type 31 sub 240  01AC 01FF 0054 0000 0000 0000 0000
     23  type 32 sub 240  0152 0101 01AC 0152 01FF 0000 0000
-    24  type 34 sub 240  0152 00F8 01AC 01AD 01B6 0107 0002
+    24  type 34 sub 240  0152 00F8 01AD 01AD 01B6 0107 0002
     25  type 36 sub 240  0000 00EF 00F0 0000 0000 0000 0000
     26  type 36 sub 240  01E9 01FF 0017 0000 0000 0000 0000
     27  type 37 sub 240  0151 0005 3C90 03F0 040D 0000 0000
-    28  type 38 sub 240  001B 00EC 00DF 94CB 00EC 00E9 94E7
-    29  type 38 sub 240  001D 00EC 00F2 9503 00EC 00FB 951F
-    30  type 38 sub 240  001F 00ED 01B0 953B 00ED 01B9 9557
-    31  type 38 sub 240  0021 00ED 01C2 9573 00ED 01CC 958F
-    32  type 38 sub 240  0023 00ED 01D5 95AB 00ED 01DE 95C7
-    33  type 38 sub 240  0088 00EF 00DF A0B8 00EF 00E8 A0D4
-    34  type 38 sub 240  008A 00EF 00F1 A0F0 00EF 00FB A10C
-    35  type 38 sub 240  008C 01E9 01AF A128 01E9 01B8 A144
-    36  type 38 sub 240  008E 01E9 01C2 A160 01E9 01CB A17C
-    37  type 38 sub 240  0090 01E9 01D4 A198 01E9 01DE A1B4
+    28  type 38 sub 240  001B 00EC 00DF 94CA 00EC 00E8 94E6
+    29  type 38 sub 240  001D 00EC 00F2 9502 00EC 00FB 951E
+    30  type 38 sub 240  001F 00ED 01AF 953A 00ED 01B9 9556
+    31  type 38 sub 240  0021 00ED 01C2 9572 00ED 01CB 958E
+    32  type 38 sub 240  0023 00ED 01D5 95AA 00ED 01DE 95C6
+    33  type 38 sub 240  0088 00EF 00DE A0B7 00EF 00E8 A0D3
+    34  type 38 sub 240  008A 00EF 00F1 A0EF 00EF 00FA A10B
+    35  type 38 sub 240  008C 01E9 01AE A127 01E9 01B8 A143
+    36  type 38 sub 240  008E 01E9 01C1 A15F 01E9 01CB A17B
+    37  type 38 sub 240  0090 01E9 01D4 A197 01E9 01DD A1B3
     38  type 01 sub   4  0000 009B 0000 0000 0000 0000 0000
     39  type 33 sub 224  0002 00DC 00DC 01FA 0004 001C 0000
     40  type 33 sub 224  0001 00DC 00DC 00F8 01AC 001C 0000

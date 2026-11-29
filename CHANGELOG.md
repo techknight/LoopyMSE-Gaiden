@@ -1,6 +1,6 @@
 # Changelog
 
-## LoopyMSE-Enhanced 0.5.3-enhanced.1
+## LoopyMSE-Gaiden 0.5.3-gaiden.1
 
 Based on LoopyMSE 0.5.3.
 
