@@ -78,6 +78,11 @@ void set_raster_warnings(bool enabled);
 void set_raster_artifacts(bool enabled);
 uint16_t get_background_color();
 uint16_t* get_display_output();
+// The console's video switch: from the next line drawn on, show this picture
+// instead of the VDP's (DISPLAY_WIDTH x DISPLAY_HEIGHT, RGB555 with bit 15
+// set; nullptr: the VDP's picture). Screenshots and recordings get what is
+// shown; the VDP's own scanline capture still sees the VDP's picture.
+void set_video_input(const uint16_t* picture);
 
 // For VDP dumps: the last frame's picture of one layer, DISPLAY_WIDTH wide and
 // get_display_scanlines() tall, RGB555 with bit 15 set where the layer drew

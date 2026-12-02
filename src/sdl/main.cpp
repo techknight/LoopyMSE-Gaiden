@@ -10,6 +10,7 @@
 #include <core/sh2/sh2_bus.h>
 #include <core/sh2/sh2_cost.h>
 #include <core/system.h>
+#include <expansion/magicalshop/magicalshop.h>
 #include <input/input.h>
 #include <log/log.h>
 #include <sdl/imgwriter.h>
@@ -33,6 +34,7 @@
 #include "options.h"
 #include "recorder.h"
 #include "vdpdump.h"
+#include "videoin.h"
 
 #define PRESCALE_FACTOR 4
 #define MAX_WINDOW_INT_SCALE 10
@@ -376,6 +378,51 @@ bool is_mouse_cart(const std::vector<uint8_t>& rom)
 	return std::find(std::begin(MOUSE_CARTS), std::end(MOUSE_CARTS), sum) != std::end(MOUSE_CARTS);
 }
 
+uint32_t crc32(const std::vector<uint8_t>& data)
+{
+	uint32_t crc = 0xFFFFFFFF;
+	for (uint8_t b : data)
+	{
+		crc ^= b;
+		for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320 & (0 - (crc & 1)));
+	}
+	return ~crc;
+}
+
+// The Magical Shop's own ROM. Its header is blank (the BIOS never reads it),
+// so it is known by the CRC32 of the whole ROM.
+bool is_magical_shop_rom(const std::vector<uint8_t>& rom)
+{
+	return rom.size() == 0x100000 && header_checksum(rom) == 0xFFFFFFFF && crc32(rom) == 0xCCC6BD77;
+}
+
+// Attach the Magical Shop: for its own ROM, or for any game when a picture is
+// given for its video input (magical_shop.attach=auto), or as set.
+void apply_magical_shop()
+{
+	namespace MS = Expansion::MagicalShop;
+	bool attach = args.magical_shop == "on" ||
+				  (args.magical_shop == "auto" && (!args.video_in.empty() || is_magical_shop_rom(config.cart.rom)));
+	MS::set_attached(attach);
+	if (attach) Log::info("Magical Shop attached%s", MS::has_input() ? "" : " (no picture on its video input)");
+}
+
+// Put a picture on the Magical Shop's video input ("none": no signal)
+bool set_video_in(const std::string& path, std::string& error)
+{
+	namespace MS = Expansion::MagicalShop;
+	if (path.empty() || path == "none")
+	{
+		MS::set_input(nullptr);
+		return true;
+	}
+	std::vector<uint8_t> rgb;
+	if (!VideoIn::load(path, rgb, error)) return false;
+	MS::set_input(rgb.data());
+	Log::info("Magical Shop video input: %s", path.c_str());
+	return true;
+}
+
 // How retail boards wire the cartridge port: the detect line (PA8) and the
 // pull-ups on port B. Most boards tie DET high and pull up PB1 and PB3.
 void apply_cart_wiring()
@@ -492,6 +539,7 @@ bool load_cart(const std::string& path)
 	config.cart.sram.resize(sram_size, 0xFF);
 	set_output_dirs_for(path);
 	apply_cart_wiring();
+	apply_magical_shop();
 	return true;
 }
 
@@ -1082,6 +1130,16 @@ int main(int argc, char** argv)
 		);
 	}
 
+	if (!args.video_in.empty())
+	{
+		std::string error;
+		if (!set_video_in(args.video_in, error))
+		{
+			Log::error("%s", error.c_str());
+			return Automation::EXIT_USAGE;
+		}
+	}
+
 	if (args.cart.empty())
 	{
 		if (args.unattended())
@@ -1123,6 +1181,14 @@ int main(int argc, char** argv)
 		return std::string(buf);
 	};
 	hooks.dump = dump_memory;
+	hooks.video_in = [](const std::string& path, std::string& error) {
+		if (!Expansion::MagicalShop::is_attached())
+		{
+			error = "the Magical Shop is not attached (magical_shop.attach=on)";
+			return false;
+		}
+		return set_video_in(path, error);
+	};
 	hooks.save_state = [](const std::string& name, std::string& error) {
 		return save_state_file(output_file(name), error);
 	};

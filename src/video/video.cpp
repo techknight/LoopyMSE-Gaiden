@@ -177,6 +177,14 @@ void set_raster_artifacts(bool enabled)
 
 // Palette and OAM writes during the active picture, reported once a frame
 // with raster warnings on (whether or not artifacts are drawn).
+//The video switch's other input (set_video_input), or nullptr
+static const uint16_t* video_input = nullptr;
+
+void set_video_input(const uint16_t* picture)
+{
+	video_input = picture;
+}
+
 static bool raster_warn = false;
 struct RasterReport
 {
@@ -418,6 +426,12 @@ static void active_end(uint64_t param, int cycles_late)
 		{
 			irq2_source_done(0);
 		}
+		if (video_input)
+		{
+			//The video switch shows the cartridge's video input instead
+			size_t line = (size_t)vdp.vcount * DISPLAY_WIDTH;
+			memcpy(&vdp.display_output[line], &video_input[line], DISPLAY_WIDTH * sizeof(uint16_t));
+		}
 		if (vdp.artifacts.any)
 		{
 			memset(&vdp.artifacts, 0, sizeof(vdp.artifacts));
@@ -503,6 +517,7 @@ static void dump_serial_region(std::ofstream& dump, uint8_t* mem, uint32_t addr,
 void initialize()
 {
 	vdp = {};
+	video_input = nullptr;
 
 	vdp.visible_scanlines = 0xE0;
 

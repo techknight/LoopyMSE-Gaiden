@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "expansion/magicalshop/magicalshop.h"
 #include "expansion/msm665x/msm665x.h"
 #include "log/log.h"
 
@@ -12,6 +13,9 @@ namespace Expansion
 
 void initialize(Config::CartInfo& cart)
 {
+	// The frontend attaches the Magical Shop (MagicalShop::set_attached)
+	MagicalShop::reset();
+
 	if (!cart.is_loaded()) return;
 
 	// Use cart checksum from header as cart ID
@@ -34,6 +38,8 @@ void save_state(State::Writer& w)
 	w.section("expansion");
 	w.put<uint8_t>(MSM665X::is_enabled());
 	if (MSM665X::is_enabled()) MSM665X::save_state(w);
+	w.put<uint8_t>(MagicalShop::is_attached());
+	if (MagicalShop::is_attached()) MagicalShop::save_state(w);
 }
 
 void load_state(State::Reader& r)
@@ -45,6 +51,15 @@ void load_state(State::Reader& r)
 		throw std::runtime_error("savestate is for a different cartridge (expansion audio)");
 	}
 	if (was_enabled) MSM665X::load_state(r);
+	bool was_attached = r.get<uint8_t>() != 0;
+	if (was_attached != MagicalShop::is_attached())
+	{
+		throw std::runtime_error(
+			was_attached ? "savestate was made with the Magical Shop attached"
+						 : "savestate was made without the Magical Shop attached"
+		);
+	}
+	if (was_attached) MagicalShop::load_state(r);
 }
 
 void unmapped_write8(uint32_t addr, uint8_t value)

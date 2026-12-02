@@ -28,4 +28,8 @@ void unmap_sh2_pagetable(uint32_t start, uint32_t size);
 uint8_t** get_sh2_pagetable();
 uint8_t** get_sh2_write_pagetable();
 
+// A device that writes work RAM itself (the Magical Shop's capture): size
+// bytes at offset, as they lie on the bus (16-bit words big-endian)
+void write_ram(uint32_t offset, const uint8_t* data, size_t size);
+
 }

@@ -14,6 +14,16 @@ Based on LoopyMSE 0.5.3.
 - `input.device=auto` plugs the mouse in for the known mouse games.
 - Autodrive: a cooperating homebrew cartridge can steer the mouse.
 
+### Magical Shop
+- The Magical Shop (XK-700) video capture accessory, worked out from its
+  program: a picture file plays into its video input (`--video-in FILE`,
+  `magical_shop.input`). When the program switches the TV to the input, the
+  picture is shown; a capture writes it into work RAM as the accessory does
+  (256 x 224, Y with R-Y and B-Y), and the program turns it into stickers.
+- The Magical Shop's own ROM, whose header is blank, is recognised and gets
+  the accessory attached; any game gets it when a picture is given
+  (`magical_shop.attach`). `video-in FILE` changes the picture from a script.
+
 ### Automation
 - A frame-exact command language for scripts (`--script`) and a live control
   channel on stdin (`--control`). It covers pad and mouse input, waits on

@@ -41,6 +41,8 @@ struct Hooks
 	std::function<bool(const std::string& path, std::string& error)> save_state;
 	std::function<bool(const std::string& path, std::string& error)> load_state;
 	std::function<bool(const std::string& what, const std::string& path, std::string& error)> dump;
+	// Put a picture on the Magical Shop's video input ("none": no signal).
+	std::function<bool(const std::string& path, std::string& error)> video_in;
 	// A one-line status for the control channel's "status" command.
 	std::function<std::string()> status;
 };

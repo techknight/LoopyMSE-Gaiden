@@ -350,6 +350,15 @@ void register_settings(Registry& r, Args& a)
 		"Cartridge detect line: tied high (vcc), or to PB1 like boards with the Magical Shop unlock; auto knows the retail boards"
 	);
 
+	r.add_choice(
+		"magical_shop.attach", a.magical_shop, {"auto", "on", "off"},
+		"Magical Shop video capture accessory: auto attaches it for its own ROM, or when magical_shop.input is set"
+	);
+	r.add_string(
+		"magical_shop.input", a.video_in,
+		"Picture on the Magical Shop's video input (PNG, JPG or BMP); empty = no signal"
+	);
+
 	r.add_string(
 		"paths.output", a.output_dir,
 		"Folder for everything a run writes (screenshots, prints, save, log); empty = beside the ROM"
@@ -453,6 +462,7 @@ const Alias ALIASES[] = {
 	{"log", "debug.log_file", nullptr, "Write the log to a file"},
 	{"profile", "profile.file", nullptr, "Write a CPU profile to a file"},
 	{"record", "record.video", nullptr, "Record video with sound (needs ffmpeg)"},
+	{"video-in", "magical_shop.input", nullptr, "Picture on the Magical Shop's video input"},
 	{"load-state", "automation.load_state", nullptr, "Start from a savestate"},
 };
 

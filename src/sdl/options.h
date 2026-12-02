@@ -46,6 +46,10 @@ struct Args
 	std::string sram_path;  // empty = <rom name>.sav beside the ROM, or in paths.output
 	std::string det_wiring = "auto";  // auto | vcc | pb1
 
+	// [magical_shop]
+	std::string magical_shop = "auto";	// auto | on | off
+	std::string video_in;				// picture on its video input; empty = no signal
+
 	// [paths]
 	std::string output_dir;
 	std::string screenshot_dir;

@@ -25,4 +25,8 @@ bool profile_write(const std::string& path, const std::string& note = "");
 // Console timing model for every instruction (sh2_cost.h); off = stock timing.
 void console_cost_enable(bool on);
 
+// A device holds the bus (/BREQ): the CPU waits this many cycles once the
+// current instruction is done, and takes no interrupt meanwhile.
+void stall(int cycles);
+
 }

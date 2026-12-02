@@ -141,6 +141,7 @@ Conditions:
 | `dump WHAT FILE` | Write raw memory: `ram` (work RAM), `sram` (the save), `bitmap` (bitmap VRAM), `tiles` (tile VRAM), `oam`, `palette`, `onchip` |
 | `dump vdp DIR` | Write the video chip's memory and pictures of it into the folder DIR, as F9 does: raw VRAM, OAM and palette, tile sheets, the palette, the OAM decoded, every VDP register, and the last frame of every layer (the file list is in the [Readme](../assets/README.md)) |
 | `save-state FILE` / `load-state FILE` | Save or load a savestate (see below) |
+| `video-in FILE` / `video-in none` | Put a picture on the Magical Shop's video input, or take it away (see below) |
 | `assert mem ADDR OP VALUE ["message"]` | End the run with code 4 if the comparison fails |
 | `reboot` | Power-cycle the Loopy (the frame count goes on) |
 | `speed FACTOR` | Change speed (0 = as fast as possible) |
@@ -231,6 +232,43 @@ script give identical files.
 ```
 LoopyMSE game.bin --script demo.txt --hidden --fast --record demo.mp4
 ```
+
+## The Magical Shop
+
+The Magical Shop (XK-700) is a cartridge with a composite video input and a
+pass-through slot. Its program captures a still from whatever plays into the
+input and makes stickers of it; Lupiton no Wonder Palette, in its slot,
+drives it the same way to import a picture. The emulator plays a picture
+file into that input:
+
+| Setting | Meaning |
+| --- | --- |
+| `magical_shop.input=FILE` (`--video-in FILE`) | A PNG, JPG or BMP on the video input; empty = no signal |
+| `magical_shop.attach=auto\|on\|off` | `auto` (default) attaches the accessory for the Magical Shop's own ROM, and for any game when `magical_shop.input` is set |
+
+The picture is fitted into the 4:3 frame without changing its shape (the
+space left over is black). When the program switches the TV to the video
+input, the emulator shows the picture; a capture writes it into work RAM as
+the accessory does. Without a picture the Magical Shop reports that it finds
+no video signal.
+
+`video-in FILE` (or `video-in none`) in a script or on the control channel
+changes the picture during a run. It needs the accessory attached from the
+start: for a game other than the Magical Shop's own ROM, give a picture at
+startup or set `magical_shop.attach=on`.
+
+```
+LoopyMSE "Magical Shop (Japan).bin" --video-in photo.jpg
+```
+
+A savestate records whether the accessory was attached and loads only into
+a run that has it the same way. The picture is input, like the pad: it is
+not in the state.
+
+Not measured on hardware: how long the CPU waits while the accessory writes
+the picture (one frame is assumed), and which part of the input frame it
+takes (all of it, here). The details the emulation rests on are in
+`src/expansion/magicalshop/magicalshop.h`.
 
 ## Debugging
 
