@@ -199,6 +199,17 @@ void Present(void)
 	dirty_hi = -1;
 }
 
+// The BG band's map entries: on screen A (as set up), or on screen B (bit 11
+// of an entry) for the blend test, which needs something on each screen.
+void ScreenBandOnB(int on)
+{
+	unsigned x, y;
+
+	for (y = BAND_Y0 / 8; y < BAND_Y1 / 8; ++y)
+		for (x = 0; x < 32; ++x)
+			VDP.TILE_VRAM[y * 64 + x] = (uint16_t) (BG_CHAR | (on ? 0x0800u : 0));
+}
+
 void ScreenScan(int mouse, int pad, int lines240)
 {
 	scan_mode = (uint8_t) ((mouse ? CONTROL_MODE_MOUSE : 0) |

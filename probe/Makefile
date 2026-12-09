@@ -8,6 +8,10 @@
 # tools/*.ld, tools/fixrom.py; zlib, LICENSE-loopy-template.txt), by way of
 # the author's loopy-computer-fun Paint.
 
+# Which run (src/probe.h PROBE_RUN): 2, the current one; 1, the first
+# (questions 1-5), as the consoles ran it.
+RUN ?= 2
+
 ROMBASE  ?= 0x0E000000
 SRAMBASE ?= 0x02000000
 # The log needs about 13 KB; 32 KB leaves room.
@@ -23,9 +27,13 @@ SIZE = $(TOOLBIN)$(PREFIX)size
 
 FIXROM = /usr/bin/env python3 ./tools/fixrom.py
 
-OBJDIR = ./obj
+# Each run builds in its own folder; `all` copies that run's ROM and ELF out,
+# so switching RUN never leaves the other run's ROM in place.
+OBJDIR = ./obj/run$(RUN)
 ROM    = ./LoopyProbe.bin
 ELF    = ./LoopyProbe.elf
+RUN_ROM = $(OBJDIR)/LoopyProbe.bin
+RUN_ELF = $(OBJDIR)/LoopyProbe.elf
 LDSCRIPT = ./tools/loopy.ld
 
 SRCS_S = $(wildcard boot/*.s) $(wildcard src/*.s)
@@ -47,6 +55,7 @@ CFLAGS += -fomit-frame-pointer -fno-asynchronous-unwind-tables -fno-unwind-table
 CFLAGS += -Wall -Wextra -Wno-unused-parameter
 CFLAGS += $(INCLUDES)
 CFLAGS += -DCASIO_LOOPY -DPB_SRAM_SIZE='($(subst K,*1024,$(SRAMSIZE))u)'
+CFLAGS += -DPROBE_RUN=$(RUN)
 
 SIZEDEFS  = -Wl,--defsym=ROMBASE=$(ROMBASE)
 SIZEDEFS += -Wl,--defsym=SRAMBASE=$(SRAMBASE)
@@ -61,12 +70,14 @@ LIBS = -lc
 
 .PHONY: all clean
 
-all: $(ROM)
+all: $(RUN_ROM)
+	cp $(RUN_ROM) $(ROM)
+	cp $(RUN_ELF) $(ELF)
 
-$(ELF): $(OBJS)
+$(RUN_ELF): $(OBJS)
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
 
-$(ROM): $(ELF)
+$(RUN_ROM): $(RUN_ELF)
 	$(OBJ) -O binary $< $@
 	$(FIXROM) $@
 	$(SIZE) $<
