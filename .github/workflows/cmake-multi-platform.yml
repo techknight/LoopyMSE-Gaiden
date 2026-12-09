@@ -16,13 +16,16 @@ jobs:
       fail-fast: true
 
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-latest]
+        # Linux is built on 24.04, not ubuntu-latest (26.04): the program and
+        # the SDL it carries need the glibc of the build system, so the older
+        # one runs on more systems (glibc 2.39 and later)
+        os: [ubuntu-24.04, windows-latest, macos-15-intel, macos-latest]
         build_type: [Release]
         include:
           - os: windows-latest
             c_compiler: gcc
             cpp_compiler: g++
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: gcc
             cpp_compiler: g++
           - os: macos-latest
