@@ -109,6 +109,9 @@ Based on LoopyMSE 0.5.3.
   (`Game (v1.0)`) also keeps its name; savestate slots are named the same
   way.
 - The save file is only rewritten when it has changed.
+- An unmapped memory access is logged once per instruction, so a loop that
+  clears past the end of a memory (Lupiton's OAM clear) logs one line instead
+  of hundreds.
 - An empty value in the ini file no longer discards the whole file.
 
 ### Builds

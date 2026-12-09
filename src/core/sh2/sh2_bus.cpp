@@ -95,43 +95,71 @@ static uint32_t translate_addr(uint32_t addr)
 	if (addr >= Expansion::MAPPED_START && addr < Expansion::MAPPED_END) return Expansion::exp_##access(__VA_ARGS__); \
 	return unmapped_##access(__VA_ARGS__);
 
+// A loop that runs past the end of a memory would log a line per access
+// (Lupiton clears 0x400 bytes from the start of the 0x200-byte OAM): only
+// each instruction's first unmapped access of each kind is logged.
+enum UnmappedKind
+{
+	READ8,
+	READ16,
+	READ32,
+	WRITE8,
+	WRITE16,
+	WRITE32
+};
+
+static bool first_unmapped(UnmappedKind kind)
+{
+	static std::set<uint64_t> reported;
+	return reported.insert(((uint64_t)sh2.executing_addr << 3) | (uint64_t)kind).second;
+}
+
+#define UNMAPPED_NOTE " (pc %08X; further ones from this instruction are not logged)"
+
 uint8_t unmapped_read8(uint32_t addr)
 {
-	Log::warn("[SH2] unmapped read8 %08X (pc %08X)", addr, sh2.executing_addr);
+	if (first_unmapped(READ8)) Log::warn("[SH2] unmapped read8 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
 	return 0;
 }
 
 uint16_t unmapped_read16(uint32_t addr)
 {
-	Log::warn("[SH2] unmapped read16 %08X (pc %08X)", addr, sh2.executing_addr);
+	if (first_unmapped(READ16)) Log::warn("[SH2] unmapped read16 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
 	return 0;
 }
 
 uint32_t unmapped_read32(uint32_t addr)
 {
-	Log::warn("[SH2] unmapped read32 %08X (pc %08X)", addr, sh2.executing_addr);
+	if (first_unmapped(READ32)) Log::warn("[SH2] unmapped read32 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
 	return 0;
 }
 
 void unmapped_write8(uint32_t addr, uint8_t value)
 {
+	if (!first_unmapped(WRITE8)) return;
 	//Area 3 is not wired on the Loopy. Pasocom Collection draws a little above
 	//bitmap VRAM (0x0C000000) through the BIOS and lands here; the console
 	//ignores it, so it is not worth a warning.
 	Log::log(
-		(addr >> 24) == 3 ? Log::DEBUG : Log::WARN, "[SH2] unmapped write8 %08X: %02X (pc %08X)", addr, value,
+		(addr >> 24) == 3 ? Log::DEBUG : Log::WARN, "[SH2] unmapped write8 %08X: %02X" UNMAPPED_NOTE, addr, value,
 		sh2.executing_addr
 	);
 }
 
 void unmapped_write16(uint32_t addr, uint16_t value)
 {
-	Log::warn("[SH2] unmapped write16 %08X: %04X (pc %08X)", addr, value, sh2.executing_addr);
+	if (first_unmapped(WRITE16))
+	{
+		Log::warn("[SH2] unmapped write16 %08X: %04X" UNMAPPED_NOTE, addr, value, sh2.executing_addr);
+	}
 }
 
 void unmapped_write32(uint32_t addr, uint32_t value)
 {
-	Log::warn("[SH2] unmapped write32 %08X: %08X (pc %08X)", addr, value, sh2.executing_addr);
+	if (first_unmapped(WRITE32))
+	{
+		Log::warn("[SH2] unmapped write32 %08X: %08X" UNMAPPED_NOTE, addr, value, sh2.executing_addr);
+	}
 }
 
 uint8_t read8(uint32_t addr)
