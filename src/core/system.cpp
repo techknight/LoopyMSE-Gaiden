@@ -86,6 +86,7 @@ void run()
 		}
 	}
 
+	Expansion::end_frame();
 	Cart::sram_commit_check();
 }
 

@@ -22,7 +22,11 @@
 //   on 16. The CPU waits while it writes, so the programs read the result on
 //   PB14 straight after the request.
 // - PA10 (not on the cartridge connector) switches the console's video output
-//   to the cartridge's video input, which shows the picture live.
+//   to the cartridge's video input, which shows the picture live. PA9 sends
+//   the input's sound to the TV: the Magical Shop sets it with PA10 for
+//   "TV+BGM", leaves it off for "BGM", and sets it from the moment "TV" is
+//   chosen (its Sound Select; mode byte at 0x0906C624); Lupiton sets it with
+//   PA10 while it shows the input.
 //
 // Not measured on hardware: how long the CPU waits (one frame is assumed),
 // and where in the input frame the 256 x 224 pixels are taken from (all of
@@ -43,8 +47,20 @@ bool is_attached();
 void set_input(const uint8_t* rgb);
 bool has_input();
 
+// The input's clock, for a video: the number of frames the console has shown
+// the input or played its sound (PA10 or PA9) since power-on or
+// restart_input_clock(). The frontend puts that frame of the video on the
+// input before each frame, so a video plays while it is seen or heard and
+// waits otherwise, the same way in every run and after a savestate.
+uint32_t input_clock();
+void restart_input_clock();
+// Whether the input's sound goes to the TV (PA9)
+bool input_heard();
+
 // Power-on: the pins go back to their idle state.
 void reset();
+// Once at the end of every emulated frame
+void end_frame();
 void save_state(State::Writer& w);
 void load_state(State::Reader& r);
 

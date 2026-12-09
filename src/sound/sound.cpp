@@ -58,6 +58,14 @@ static double capture_owed = 0;
 // Queued audio beyond this is dropped (faster than real time)
 constexpr static int MAX_QUEUED_MS = 200;
 
+// Sound from outside (mix_input), waiting to be mixed in: interleaved stereo,
+// mixed from input_pos on. It arrives a frame at a time, so mixing starts
+// once two frames' worth beyond the block being made are waiting, and waits
+// for that again if the queue runs dry, instead of clicking on every gap.
+static std::vector<float> input_queue;
+static size_t input_pos = 0;
+static bool input_running = false;
+
 static void buffer_callback(float* buffer, uint32_t count);
 
 /* SDL-specific code start */
@@ -169,6 +177,9 @@ void load_state(State::Reader& r)
 		if (audio_device) SDL_LockAudioDevice(audio_device);
 		sound_engine = std::make_unique<LoopySound::LoopySound>(*engine_rom, (float)sample_rate, buffer_size);
 		capture_owed = 0;
+		input_queue.clear();
+		input_pos = 0;
+		input_running = false;
 		if (audio_device) SDL_UnlockAudioDevice(audio_device);
 	}
 	wav_stop();
@@ -230,6 +241,9 @@ void shutdown()
 	wav_buf.clear();
 	sdl_audio_shutdown();
 	sound_engine = nullptr;
+	input_queue.clear();
+	input_pos = 0;
+	input_running = false;
 }
 
 uint8_t ctrl_read8(uint32_t addr)
@@ -285,6 +299,42 @@ void set_mute(bool mute_in)
 	Log::debug("[Sound] %s output", mute_in ? "Muted" : "Unmuted");
 }
 
+int get_input_sample_rate()
+{
+	return sound_engine ? sample_rate : 0;
+}
+
+void mix_input(const float* samples, int frames)
+{
+	if (!sound_engine || frames <= 0) return;
+	// The audio callback mixes it on its own thread; recording mixes it here
+	bool lock = audio_device && !capture_sink;
+	if (lock) SDL_LockAudioDevice(audio_device);
+	input_queue.erase(input_queue.begin(), input_queue.begin() + input_pos);
+	input_pos = 0;
+	input_queue.insert(input_queue.end(), samples, samples + (size_t)frames * 2);
+	// Faster than real time: keep only the newest part
+	size_t limit = (size_t)sample_rate * 2 * MAX_QUEUED_MS / 1000;
+	if (input_queue.size() > limit) input_pos = input_queue.size() - limit;
+	if (lock) SDL_UnlockAudioDevice(audio_device);
+}
+
+// Add up to `frames` waiting frames of the outside sound to `out`
+static void mix_waiting_input(float* out, int frames)
+{
+	size_t waiting = (input_queue.size() - input_pos) / 2;
+	if (!input_running)
+	{
+		if (waiting < (size_t)frames + (size_t)sample_rate / 30) return;
+		input_running = true;
+	}
+	size_t count = std::min(waiting, (size_t)frames);
+	const float* in = input_queue.data() + input_pos;
+	for (size_t i = 0; i < count * 2; i++) out[i] += in[i];
+	input_pos += count * 2;
+	if (count < (size_t)frames) input_running = false;
+}
+
 static void timeref(uint64_t param, int cycles_late)
 {
 	constexpr static int cycles_per_timeref = Timing::F_CPU / TIMEREF_FREQUENCY;
@@ -306,6 +356,7 @@ static void timeref(uint64_t param, int cycles_late)
 		{
 			sound_engine->gen_sample(&capture_buffer[i * 2]);
 		}
+		mix_waiting_input(capture_buffer.data(), count);
 		capture_sink(capture_buffer.data(), count);
 
 		if (audio_device)
@@ -345,15 +396,19 @@ static void buffer_callback(float* sample_buffer, uint32_t sample_count)
 {
 	if (sound_engine)
 	{
-		// Generate samples if we can, updating the mute level every sample
-		float tmp[2];
-		int p = 0;
-		for (uint32_t i = 0; i < sample_count / 2; i++)
+		// Generate samples if we can, add any outside sound, and apply the
+		// mute level, updated every sample
+		uint32_t frames = sample_count / 2;
+		for (uint32_t i = 0; i < frames; i++)
+		{
+			sound_engine->gen_sample(&sample_buffer[i * 2]);
+		}
+		mix_waiting_input(sample_buffer, (int)frames);
+		for (uint32_t i = 0; i < frames; i++)
 		{
 			update_volume_level();
-			sound_engine->gen_sample(tmp);
-			sample_buffer[p++] = tmp[0] * volume_level;
-			sample_buffer[p++] = tmp[1] * volume_level;
+			sample_buffer[i * 2] *= volume_level;
+			sample_buffer[i * 2 + 1] *= volume_level;
 		}
 	}
 	else

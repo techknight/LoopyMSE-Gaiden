@@ -407,20 +407,10 @@ void apply_magical_shop()
 	if (attach) Log::info("Magical Shop attached%s", MS::has_input() ? "" : " (no picture on its video input)");
 }
 
-// Put a picture on the Magical Shop's video input ("none": no signal)
+// Put a picture or a video on the Magical Shop's video input ("none": no signal)
 bool set_video_in(const std::string& path, std::string& error)
 {
-	namespace MS = Expansion::MagicalShop;
-	if (path.empty() || path == "none")
-	{
-		MS::set_input(nullptr);
-		return true;
-	}
-	std::vector<uint8_t> rgb;
-	if (!VideoIn::load(path, rgb, error)) return false;
-	MS::set_input(rgb.data());
-	Log::info("Magical Shop video input: %s", path.c_str());
-	return true;
+	return VideoIn::set(path, args.record_ffmpeg, error);
 }
 
 // How retail boards wire the cartridge port: the detect line (PA8) and the
@@ -797,6 +787,7 @@ void run_frame()
 		if (args.profile_watch) prof_watch_start = peek32(args.profile_watch);
 	}
 
+	VideoIn::feed();
 	DebugTools::begin_frame(frame);
 	System::run();
 	Autodrive::run_frame();
@@ -1367,6 +1358,7 @@ int main(int argc, char** argv)
 	DebugTools::shutdown();
 	if (config.cart.is_loaded()) System::shutdown(config);
 	Recorder::stop();
+	VideoIn::close();
 	SDL::shutdown();
 	Log::flush();
 	Log::close_file();

@@ -18,9 +18,10 @@ Plus:
 - **XN-110 mouse.** Register behaviour measured on a real Loopy and mouse.
   Every commercial mouse game is detected and playable. Known mouse games get
   the mouse plugged in automatically.
-- **Magical Shop.** The video capture accessory, with a picture file playing
-  into its video input: the Magical Shop's own program shows it, captures it
-  and makes stickers of it.
+- **Magical Shop.** The video capture accessory, with a picture or video file
+  playing into its video input: the Magical Shop's own program shows it,
+  captures it and makes stickers of it, and Lupiton no Wonder Palette imports
+  it.
 - **Automation.** A frame-exact [command language](docs/automation.md)
   covers pad, mouse, waits on memory, serial text or register writes,
   asserts, screenshots, reboot and exit. It runs from a script file or live

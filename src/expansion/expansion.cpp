@@ -33,6 +33,11 @@ void shutdown()
 	if (MSM665X::is_enabled()) MSM665X::shutdown();
 }
 
+void end_frame()
+{
+	MagicalShop::end_frame();
+}
+
 void save_state(State::Writer& w)
 {
 	w.section("expansion");

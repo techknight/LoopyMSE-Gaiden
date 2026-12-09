@@ -356,7 +356,8 @@ void register_settings(Registry& r, Args& a)
 	);
 	r.add_string(
 		"magical_shop.input", a.video_in,
-		"Picture on the Magical Shop's video input (PNG, JPG or BMP); empty = no signal"
+		"Picture (PNG, JPG, BMP) or video (through ffmpeg, record.ffmpeg) on the Magical Shop's video input; empty = "
+		"no signal"
 	);
 
 	r.add_string(
@@ -420,7 +421,7 @@ void register_settings(Registry& r, Args& a)
 	r.add_string("record.frames", a.record_frames, "Save every frame as a PNG in this folder");
 	r.add_int("record.scale", a.record_scale, 1, 10, "Video: integer pixel scale");
 	r.add_int("record.quality", a.record_quality, 0, 51, "Video: x264 quality, lower is better (CRF)");
-	r.add_string("record.ffmpeg", a.record_ffmpeg, "ffmpeg program to use for video");
+	r.add_string("record.ffmpeg", a.record_ffmpeg, "ffmpeg program, for recording video and for videos on the Magical Shop's input");
 
 	r.add_string("profile.file", a.profile_file, "Write a CPU profile (cycles per program address) to this file");
 	r.add_u64("profile.from", a.profile_from, "First frame of the profile");
@@ -462,7 +463,7 @@ const Alias ALIASES[] = {
 	{"log", "debug.log_file", nullptr, "Write the log to a file"},
 	{"profile", "profile.file", nullptr, "Write a CPU profile to a file"},
 	{"record", "record.video", nullptr, "Record video with sound (needs ffmpeg)"},
-	{"video-in", "magical_shop.input", nullptr, "Picture on the Magical Shop's video input"},
+	{"video-in", "magical_shop.input", nullptr, "Picture or video on the Magical Shop's video input"},
 	{"load-state", "automation.load_state", nullptr, "Start from a savestate"},
 };
 

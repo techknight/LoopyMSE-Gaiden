@@ -276,6 +276,12 @@ double get_frame_rate()
 	return (double)Timing::F_CPU * REBASE_FRAMES / CPU_REBASE;
 }
 
+void get_frame_rate_fraction(int64_t& num, int64_t& den)
+{
+	num = (int64_t)Timing::F_CPU * REBASE_FRAMES;
+	den = CPU_REBASE;
+}
+
 struct DumpHeader
 {
 	uint32_t addr;

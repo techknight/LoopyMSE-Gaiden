@@ -9,6 +9,8 @@ add_executable (LoopyMSE
     "main.cpp"
     "recorder.h"
     "recorder.cpp"
+    "subprocess.h"
+    "subprocess.cpp"
     "vdpdump.h"
     "vdpdump.cpp"
     "videoin.h"

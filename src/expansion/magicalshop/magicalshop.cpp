@@ -16,6 +16,7 @@ namespace Expansion::MagicalShop
 namespace
 {
 
+constexpr uint16_t PA9 = 1 << 9;
 constexpr uint16_t PA10 = 1 << 10;
 constexpr uint16_t PB12 = 1 << 12;
 constexpr uint16_t PB14 = 1 << 14;
@@ -31,17 +32,19 @@ std::vector<uint16_t> picture;	// what the TV shows, as the display buffer holds
 std::vector<uint16_t> no_signal;
 
 // The machine's state
-struct Pins
+struct MachineState
 {
-	uint8_t request;   // PB12 as last driven
-	uint8_t error;	   // PB14: the last capture failed
-	uint8_t switched;  // PA10: the console shows the video input
+	uint8_t request;	   // PB12 as last driven
+	uint8_t error;		   // PB14: the last capture failed
+	uint8_t switched;	   // PA10: the console shows the video input
+	uint8_t sound;		   // PA9: the input's sound goes to the TV
+	uint32_t input_clock;  // frames the console has shown or played the input (a video's position)
 };
-Pins pins;
+MachineState state;
 
 void apply_switch()
 {
-	if (!attached || !pins.switched)
+	if (!attached || !state.switched)
 	{
 		Video::set_video_input(nullptr);
 		return;
@@ -86,20 +89,20 @@ void capture(bool bus_request)
 {
 	if (frame.empty())
 	{
-		pins.error = 1;
+		state.error = 1;
 		Log::warn("[Magical Shop] asked to capture with no picture on its video input");
 		return;
 	}
 	if (!bus_request)
 	{
-		pins.error = 1;
+		state.error = 1;
 		Log::warn("[Magical Shop] asked to capture without /BREQ and /BACK enabled: it cannot write the picture");
 		return;
 	}
 	Memory::write_ram(BUFFER_OFFSET, frame.data(), frame.size());
 	// The CPU is off the bus while the chip writes: one frame (not measured)
 	SH2::stall((int)std::lround(Timing::F_CPU / Video::get_frame_rate()));
-	pins.error = 0;
+	state.error = 0;
 	Log::info("[Magical Shop] captured the picture into work RAM at 0x09000200");
 }
 
@@ -149,20 +152,40 @@ bool has_input()
 
 void reset()
 {
-	pins = {};
+	state = {};
 	apply_switch();
+}
+
+void end_frame()
+{
+	if (attached && (state.switched || state.sound)) state.input_clock++;
+}
+
+bool input_heard()
+{
+	return attached && state.sound;
+}
+
+uint32_t input_clock()
+{
+	return state.input_clock;
+}
+
+void restart_input_clock()
+{
+	state.input_clock = 0;
 }
 
 void save_state(State::Writer& w)
 {
 	w.section("magicalshop");
-	w.put(pins);
+	w.put(state);
 }
 
 void load_state(State::Reader& r)
 {
 	r.section("magicalshop");
-	r.get(pins);
+	r.get(state);
 	apply_switch();
 }
 
@@ -170,15 +193,21 @@ void port_outputs(uint16_t port_a, uint16_t port_b, bool bus_request)
 {
 	if (!attached) return;
 	uint8_t switched = (port_a & PA10) ? 1 : 0;
-	if (switched != pins.switched)
+	if (switched != state.switched)
 	{
-		pins.switched = switched;
+		state.switched = switched;
 		apply_switch();
 		Log::debug("[Magical Shop] video output: %s", switched ? "video input" : "Loopy");
 	}
+	uint8_t sound = (port_a & PA9) ? 1 : 0;
+	if (sound != state.sound)
+	{
+		state.sound = sound;
+		Log::debug("[Magical Shop] video input's sound %s", sound ? "on" : "off");
+	}
 	uint8_t request = (port_b & PB12) ? 1 : 0;
-	if (request && !pins.request) capture(bus_request);
-	pins.request = request;
+	if (request && !state.request) capture(bus_request);
+	state.request = request;
 }
 
 uint16_t port_a_inputs()
@@ -190,7 +219,7 @@ uint16_t port_a_inputs()
 uint16_t port_b_inputs()
 {
 	uint16_t value = 0;
-	if (pins.error) value |= PB14;
+	if (state.error) value |= PB14;
 	if (frame.empty()) value |= PB15;
 	return value;
 }

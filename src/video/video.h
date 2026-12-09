@@ -72,6 +72,8 @@ int get_display_scanlines();
 int get_vcount();
 // Emulated frames per emulated second (59.74)
 double get_frame_rate();
+// The same, exactly: num / den frames per second (160000000 / 2678299)
+void get_frame_rate_fraction(int64_t& num, int64_t& den);
 // Report palette and OAM writes that land on a line being drawn
 void set_raster_warnings(bool enabled);
 // Draw what palette, OAM and tile VRAM accesses during a line do to it

@@ -16,13 +16,17 @@ Based on LoopyMSE 0.5.3.
 
 ### Magical Shop
 - The Magical Shop (XK-700) video capture accessory, worked out from its
-  program: a picture file plays into its video input (`--video-in FILE`,
-  `magical_shop.input`). When the program switches the TV to the input, the
-  picture is shown; a capture writes it into work RAM as the accessory does
-  (256 x 224, Y with R-Y and B-Y), and the program turns it into stickers.
+  program: a picture or video file plays into its video input
+  (`--video-in FILE`, `magical_shop.input`; videos through ffmpeg). When the
+  program switches the TV to the input, it is shown; a capture writes the
+  frame on screen into work RAM as the accessory does (256 x 224, Y with R-Y
+  and B-Y), and the program turns it into stickers. A video advances one frame
+  per emulated frame while it is seen or heard, so runs and savestates repeat
+  exactly, and its sound is mixed in (and recorded) while the program passes
+  it to the TV (PA9).
 - The Magical Shop's own ROM, whose header is blank, is recognised and gets
   the accessory attached; any game gets it when a picture is given
-  (`magical_shop.attach`). `video-in FILE` changes the picture from a script.
+  (`magical_shop.attach`). `video-in FILE` changes the input from a script.
 
 ### Automation
 - A frame-exact command language for scripts (`--script`) and a live control
