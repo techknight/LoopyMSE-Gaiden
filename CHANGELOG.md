@@ -54,6 +54,12 @@ Based on LoopyMSE 0.5.3.
 - One namespace for the ini file and the command line: every
   `section.key` can be given as `--section.key=value`. `--help-config`
   lists them all. The ini file layout changed (see `assets/loopymse.ini`).
+- Its own settings folder on macOS and Linux
+  (`~/Library/Application Support/LoopyMSE/LoopyMSE-Gaiden/`,
+  `~/.local/share/LoopyMSE/LoopyMSE-Gaiden/`), its own Mac app
+  (`LoopyMSE-Gaiden.app`, bundle ID `land.loopy.LoopyMSE-Gaiden`), so it can be
+  installed beside LoopyMSE without either touching the other's settings.
+  BIOS files in LoopyMSE's settings folder are found too.
 - Boost is no longer needed to build.
 
 ### Accuracy

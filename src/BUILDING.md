@@ -30,7 +30,8 @@ Either compiler works:
 
 Install the Xcode command line tools and CMake (for example
 `brew install cmake`), then run the commands above. The app bundle ends up in
-`build/dist/LoopyMSE.app`.
+`build/dist/LoopyMSE-Gaiden.app` (bundle ID `land.loopy.LoopyMSE-Gaiden`, so
+it can sit beside LoopyMSE.app).
 
 ## Linux
 

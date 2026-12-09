@@ -9,6 +9,12 @@ set (PROJECT_VERSION 0.5.3-gaiden.1)
 set (PROJECT_DESCRIPTION "LoopyMSE-Gaiden")
 set (PROJECT_HOMEPAGE_URL "https://github.com/techknight/LoopyMSE-Gaiden")
 set (PROJECT_ORG "LoopyMSE")
+# Gaiden's own name where it could meet LoopyMSE on the same computer: its
+# settings folder (PROJECT_ORG/APP_NAME, beside LoopyMSE's PROJECT_ORG/LoopyMSE
+# on macOS and Linux) and the macOS app and bundle ID. The executable on
+# Windows and Linux stays LoopyMSE.
+set (APP_NAME "LoopyMSE-Gaiden")
+set (APP_BUNDLE_ID "land.loopy.LoopyMSE-Gaiden")
 
 string (REPLACE "/DNDEBUG" "" CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")
 

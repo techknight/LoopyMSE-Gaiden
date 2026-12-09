@@ -27,6 +27,7 @@ target_link_libraries (LoopyMSE PRIVATE
 target_compile_definitions (LoopyMSE PRIVATE
     PROJECT_NAME="${PROJECT_NAME}"
     PROJECT_ORG="${PROJECT_ORG}"
+    APP_NAME="${APP_NAME}"
     PROJECT_DESCRIPTION="${PROJECT_DESCRIPTION}"
     PROJECT_VERSION="${PROJECT_VERSION}"
 )
@@ -42,8 +43,12 @@ elseif (APPLE)
     set (ICON_NAME "macos.icns")
     set (ICON_PATH ${CMAKE_CURRENT_SOURCE_DIR}/${ICON_NAME})
     set_source_files_properties (${ICON_PATH} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    set_target_properties (LoopyMSE PROPERTIES 
+    # LoopyMSE-Gaiden.app, with its own bundle ID, so it can sit beside LoopyMSE.app
+    set_target_properties (LoopyMSE PROPERTIES
+        OUTPUT_NAME ${APP_NAME}
         MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME ${APP_NAME}
+        MACOSX_BUNDLE_GUI_IDENTIFIER ${APP_BUNDLE_ID}
         MACOSX_BUNDLE_ICONFILE ${ICON_NAME}
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/Info.plist
     )
@@ -80,18 +85,18 @@ if (WIN32)
     install (FILES $<TARGET_FILE:SDL2> DESTINATION ${DIST_DIR})
     install (FILES $<TARGET_FILE:SDL2_image> DESTINATION ${DIST_DIR})
 elseif (APPLE)
-    install (DIRECTORY ${ASSETS_DIR}/ DESTINATION ${DIST_DIR}/LoopyMSE.app/Contents/Resources)
-    install (FILES ${ICON_PATH} DESTINATION ${DIST_DIR}/LoopyMSE.app/Contents/Resources)
+    install (DIRECTORY ${ASSETS_DIR}/ DESTINATION ${DIST_DIR}/${APP_NAME}.app/Contents/Resources)
+    install (FILES ${ICON_PATH} DESTINATION ${DIST_DIR}/${APP_NAME}.app/Contents/Resources)
     install (FILES ${ASSETS_DIR}/README.md DESTINATION ${DIST_DIR})
 
     # This copies .dylibs to Frameworks/ but the system will not find them there as it's not searching there:
     # install(RUNTIME_DEPENDENCY_SET LoopyMSEDeps
-    #     DESTINATION ${DIST_DIR}/LoopyMSE.app/Contents/Frameworks)
+    #     DESTINATION ${DIST_DIR}/${APP_NAME}.app/Contents/Frameworks)
 
     # This copies AND relocates the libraries
     install (CODE "
         include (BundleUtilities)
-        fixup_bundle (\"${DIST_DIR}/LoopyMSE.app\" \"\" \"${sdl2_BINARY_DIR};${sdl2_image_BINARY_DIR};/opt/homebrew/lib;/opt/homebrew/opt/lib;/usr/local/lib\" \"\")
+        fixup_bundle (\"${DIST_DIR}/${APP_NAME}.app\" \"\" \"${sdl2_BINARY_DIR};${sdl2_image_BINARY_DIR};/opt/homebrew/lib;/opt/homebrew/opt/lib;/usr/local/lib\" \"\")
     ")
 endif ()
 

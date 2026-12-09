@@ -4,9 +4,10 @@
 
 LoopyMSE requires a Loopy BIOS and, for sound emulation, the Loopy sound BIOS is required. It expects the files to be named bios.bin and soundbios.bin, and looks for them:
 
-- Where the .app or .exe lives
-- `~/Library/Application Support/LoopyMSE/LoopyMSE/` on MacOS
 - Next to the game you're launching
+- In its settings folder: `~/Library/Application Support/LoopyMSE/LoopyMSE-Gaiden/` on MacOS, `~/.local/share/LoopyMSE/LoopyMSE-Gaiden/` on Linux
+- In LoopyMSE's settings folder beside it (`.../LoopyMSE/LoopyMSE/`), so BIOS files set up for LoopyMSE serve both
+- Where the .app or .exe lives
 
 Or you can provide a different name or an absolute path in your `loopymse.ini` configuration or on the command line.
 
@@ -15,7 +16,9 @@ Or you can provide a different name or an absolute path in your `loopymse.ini` c
 Find the configuration `loopymse.ini` either:
 
 - Next to the .exe on Windows
-- In `~/Library/Application Support/LoopyMSE/LoopyMSE/` on MacOS (after first run)
+- In `~/Library/Application Support/LoopyMSE/LoopyMSE-Gaiden/` on MacOS, `~/.local/share/LoopyMSE/LoopyMSE-Gaiden/` on Linux (after first run)
+
+These folders, the Mac app (`LoopyMSE-Gaiden.app`) and its bundle ID are Gaiden's own, so it can be installed beside LoopyMSE without either changing the other's settings.
 
 You can use the settings here to change your keyboard or controller bindings as well as certain options.
 Any setting can also be given on the command line as `--section.key=value`, which wins over the file;
@@ -32,7 +35,7 @@ You can run LoopyMSE several ways:
 - It can be launched via the command line. On MacOS and Linux, you can get logging this way.
 
 Launching via commandline:
-- On MacOS, the binary is in `LoopyMSE.app/Contents/MacOS/LoopyMSE`.
+- On MacOS, the binary is in `LoopyMSE-Gaiden.app/Contents/MacOS/LoopyMSE-Gaiden`; elsewhere it is `LoopyMSE`.
 - Use `LoopyMSE --help` for information on commandline parameters.
 - For scripted, unattended or remote-controlled runs, see `docs/automation.md` in the source repository.
 
@@ -100,11 +103,11 @@ Printing is implemented at a high level by interpreting data sent to the BIOS, s
 
 ## MacOS Security
 
-LoopyMSE is not signed or notarized, so you will only be able to run it if you "Allow Applications From App Store & Known Developers" in System Preferences > Privacy & Security.
+LoopyMSE-Gaiden is not signed or notarized, so you will only be able to run it if you "Allow Applications From App Store & Known Developers" in System Preferences > Privacy & Security.
 
-If the system says "'LoopyMSE' is damaged and can't be opened. You should move it to Trash." it's being flagged as an untrusted, un-signed download. To override this you must clear the quarantine by running `xattr -rd com.apple.quarantine LoopyMSE.app`.
+If the system says "'LoopyMSE-Gaiden' is damaged and can't be opened. You should move it to Trash." it's being flagged as an untrusted, un-signed download. To override this you must clear the quarantine by running `xattr -rd com.apple.quarantine LoopyMSE-Gaiden.app`.
 
-If the system says "Apple could not verify 'LoopyMSE.app' is free of malware that may harm your Mac or compromise your privacy.", click "Done", open System Preferences > Privacy & Security and click "Open Anyway" and then "Open Anyway" again.
+If the system says "Apple could not verify 'LoopyMSE-Gaiden.app' is free of malware that may harm your Mac or compromise your privacy.", click "Done", open System Preferences > Privacy & Security and click "Open Anyway" and then "Open Anyway" again.
 
 **Please, only do the above steps if you know what you are doing, and you trust this executable.**
 

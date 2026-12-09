@@ -9,6 +9,7 @@
 #define PROJECT_VERSION ""
 #define PROJECT_ORG ""
 #define PROJECT_DESCRIPTION ""
+#define APP_NAME ""
 #endif
 
 namespace fs = std::filesystem;
@@ -29,5 +30,7 @@ const fs::path PREFS_PATH =
 // Don't use %APPDATA% on windows, keep everything beside .exe
 path_from_sdl(SDL_GetBasePath());
 #else
-path_from_sdl(SDL_GetPrefPath(PROJECT_ORG, PROJECT_NAME));
+// LoopyMSE/LoopyMSE-Gaiden: beside LoopyMSE's own LoopyMSE/LoopyMSE, so the two
+// keep their settings apart
+path_from_sdl(SDL_GetPrefPath(PROJECT_ORG, APP_NAME));
 #endif
