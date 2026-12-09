@@ -72,7 +72,6 @@ struct Timer
 	{
 		if (ctrl.clock & ~0x3) Log::unimplemented("[Timer] timer%d external clock %d", id, ctrl.clock);
 		if (ctrl.edge_mode) Log::unimplemented("[Timer] timer%d clock edge mode %d", id, ctrl.edge_mode);
-		if (ctrl.clear_mode == 3) Log::unimplemented("[Timer] timer%d synchronous clear", id);
 
 		//Calculate the target which will take the smallest amount of time to reach
 		constexpr static uint32_t OVERFLOW_TARGET = 0x10000;
@@ -97,8 +96,9 @@ struct Timer
 struct State
 {
 	int timer_enable;
-	int sync_ctrl;
+	int sync_ctrl;	// TSNC: channels whose counters are preset and cleared together
 	int mode;
+	int func_ctrl;	// TFCR: combination (PWM) and buffer modes, not emulated
 
 	Timer timers[TIMER_COUNT];
 };
@@ -136,6 +136,40 @@ static void update_timer_target(Timer* timer)
 	{
 		timer->set_enable(false);
 		timer->set_enable(true);
+	}
+}
+
+static bool synced(const Timer* timer)
+{
+	return (state.sync_ctrl >> timer->id) & 1;
+}
+
+// Synchronous clearing (TSNC, CCLR = 3): when a synchronized counter is
+// cleared by a compare match, the synchronized counters set to clear with
+// it are cleared too. The BIOS's print setup runs ITU4 this way off ITU3.
+static void clear_synced(const Timer* source)
+{
+	if (!synced(source)) return;
+	for (Timer& other : state.timers)
+	{
+		if (&other == source || !synced(&other) || other.ctrl.clear_mode != 3) continue;
+		other.update_counter();
+		other.counter = 0;
+		update_timer_target(&other);
+	}
+}
+
+// Synchronous presetting (TSNC): a write to a synchronized counter goes to
+// all of them, into the same bytes (mask)
+static void preset_synced(const Timer* source, uint32_t value, uint32_t mask)
+{
+	if (!synced(source)) return;
+	for (Timer& other : state.timers)
+	{
+		if (&other == source || !synced(&other)) continue;
+		other.update_counter();
+		other.counter = (other.counter & ~mask) | (value & mask);
+		update_timer_target(&other);
 	}
 }
 
@@ -183,6 +217,7 @@ static void intr_event(uint64_t param, int cycles_late)
 	if (clear_counter)
 	{
 		timer->counter = 0;
+		clear_synced(timer);
 	}
 
 	update_timer_irq(timer);
@@ -291,6 +326,8 @@ uint8_t read8(uint32_t addr)
 		return state.sync_ctrl | 0x60;
 	case 0x02:
 		return state.mode;
+	case 0x03:
+		return state.func_ctrl | 0xC0;
 	default:
 		Log::unimplemented("[Timer] read8 shared register %02X", reg);
 		return 0;
@@ -366,6 +403,7 @@ void write8(uint32_t addr, uint8_t value)
 			timer->counter &= 0x00FF;
 			timer->counter |= value << 8;
 			update_timer_target(timer);
+			preset_synced(timer, (uint32_t)value << 8, 0xFF00);
 			break;
 		case 0x05:
 			Log::debug("[Timer] write timer%d counter: **%02X", timer->id, value);
@@ -373,6 +411,7 @@ void write8(uint32_t addr, uint8_t value)
 			timer->counter &= 0xFF00;
 			timer->counter |= value;
 			update_timer_target(timer);
+			preset_synced(timer, value, 0x00FF);
 			break;
 		default:
 			Log::unimplemented("[Timer] write8 timer%d register %02X: %02X", timer->id, reg, value);
@@ -395,12 +434,18 @@ void write8(uint32_t addr, uint8_t value)
 	case 0x01:
 		Log::debug("[Timer] write sync ctrl: %02X", value);
 		state.sync_ctrl = value & 0x1F;
-		if (state.sync_ctrl) Log::unimplemented("[Timer] synchronized timers (TSNC %02X)", value);
 		break;
 	case 0x02:
 		Log::debug("[Timer] write mode: %02X", value);
 		state.mode = value & 0x7F;
 		if (state.mode) Log::unimplemented("[Timer] PWM / phase counting modes (TMDR %02X)", value);
+		break;
+	case 0x03:
+		// Bits 7-6 are reserved: the BIOS's print setup writes 0x40, which
+		// selects nothing
+		Log::debug("[Timer] write function ctrl: %02X", value);
+		state.func_ctrl = value & 0x3F;
+		if (state.func_ctrl) Log::unimplemented("[Timer] PWM and buffer modes (TFCR %02X)", value);
 		break;
 	default:
 		Log::unimplemented("[Timer] write8 shared register %02X: %02X", reg, value);
@@ -422,6 +467,7 @@ void write16(uint32_t addr, uint16_t value)
 			Log::debug("[Timer] write timer%d counter: %04X", timer->id, value);
 			timer->counter = value;
 			update_timer_target(timer);
+			preset_synced(timer, value, 0xFFFF);
 			break;
 		case 0x06:
 		case 0x08:

@@ -59,6 +59,10 @@ Based on LoopyMSE 0.5.3.
   so MIDI no longer runs 25 % fast); TEND and the TXI/TEI interrupts.
 - An interrupt held back by the CPU's mask is taken once the mask is
   lowered.
+- Synchronized ITU channels (TSNC): a counter write presets all of them, and
+  a channel set to synchronous clear restarts with its partners, as the BIOS's
+  print setup has ITU4 do with ITU3. TFCR reads back, and only its PWM and
+  buffer modes are reported as unimplemented.
 - The DMA transfer-end interrupt; the 16-bit halves of the DMA address
   registers and 32-bit writes of the count and control registers.
 - Unimplemented register accesses and modes are reported (and counted for
