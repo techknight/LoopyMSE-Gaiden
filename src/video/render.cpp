@@ -725,12 +725,15 @@ static void draw_screen_overlay(int y, bool screen_b_prio)
 			input_b = read_screen(1, x);
 		}
 
+		//The screen on top shows where it has a pixel and is switched on; a
+		//switched-off top screen lets the other through everywhere (measured
+		//with LoopyProbe run 2), while a switched-off bottom screen is black
 		uint16_t output = 0;
 		if (screen_b_prio)
 		{
 			output = input_a;
 
-			if (vdp.screens[1][x])
+			if (vdp.color_prio.output_screen_b && vdp.screens[1][x])
 			{
 				output = input_b;
 			}
@@ -739,7 +742,7 @@ static void draw_screen_overlay(int y, bool screen_b_prio)
 		{
 			output = input_b;
 
-			if (vdp.screens[0][x])
+			if (vdp.color_prio.output_screen_a && vdp.screens[0][x])
 			{
 				output = input_a;
 			}
@@ -755,10 +758,16 @@ static void display_capture(int y)
 	switch (vdp.capture_ctrl.format)
 	{
 	case 0:
-		//Capture the blended output (what is displayed, backdrops included) in 15bpp
+		//Capture the blended output (what is displayed, backdrops included) in
+		//15bpp. In mode 3, which shows A and B by turns every half pixel, the
+		//capture takes B's half (measured with LoopyProbe run 2).
 		for (int x = 0; x < DISPLAY_WIDTH; x++)
 		{
 			uint16_t color = vdp.display_output[y * DISPLAY_WIDTH + x] & 0x7FFF;
+			if (vdp.dispmode == 0x03)
+			{
+				color = vdp.color_prio.output_screen_b ? read_screen(1, x) : 0;
+			}
 			capture_buffer_15bpp[x] = Common::bswp16(color);
 		}
 		break;

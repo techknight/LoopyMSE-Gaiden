@@ -182,6 +182,7 @@ struct VDP
 	uint16_t bm_mem_ctrl;  //0x0C05E000: bit 0 is the bitmap fast mode
 	uint16_t sync_calibrate;  //0x0C060000, write-only on hardware
 	uint16_t video_debug[2];  //0x0C060002/4, not used by games
+	uint16_t data_latch;	  //the last data on the VDP's bus (Video::data_latch)
 };
 
 extern VDP vdp;

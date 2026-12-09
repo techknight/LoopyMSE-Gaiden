@@ -1,5 +1,8 @@
 #include "core/sh2/sh2_cost.h"
 
+#include <core/sh2/peripherals/sh2_ocpm.h>
+#include <core/timing.h>
+
 #include <algorithm>
 #include <cstdio>
 
@@ -28,6 +31,17 @@ void wcr3_written(double cycles)
 	if (!rom_forced) ROM = cycles;
 }
 constexpr double DRAM_HIT = 1.0, DRAM_MISS = 3.0, DRAM_WHIT = 2.0;
+// DRAM refresh (LoopyProbe run 2, question 9): the bus controller asks for a
+// refresh every RTCOR counts of its clock (as the BIOS sets it, 122 x phi/2:
+// 244 cycles). One that comes while the CPU is working in work RAM holds its
+// next access up by 4 cycles; one that comes while work RAM is idle costs
+// nothing, and cartridge ROM is never held up. Charged to the first work RAM
+// access after the request, if the one before it was at most
+// REFRESH_RUN_GAP cycles earlier. On the console nearly every refresh during
+// a loop over work RAM cost its 4 cycles; the gap allows for this model
+// pricing the instructions between accesses higher than the console.
+constexpr double REFRESH_STALL = 4.0;
+constexpr int64_t REFRESH_RUN_GAP = 32;
 constexpr double ONCHIP = 1.0, PERIPH = 3.0, SOUND = 3.0;
 constexpr double VDP_REG_R = 4.0, VDP_REG_W = 3.5;
 constexpr double BM_R = 5.2, BM_R_FAST = 4.3, BM_W = 3.7, BM_W_FAST = 2.75;
@@ -106,6 +120,7 @@ enum Split
 	S_BIOS_DATA,
 	S_EXEC,
 	S_DMA,
+	S_REFRESH,
 	S_NUM
 };
 static const char* SPLIT_NAMES[S_NUM] = {
@@ -113,7 +128,7 @@ static const char* SPLIT_NAMES[S_NUM] = {
 	"literal pool, cart ROM", "literal pool, elsewhere", "read work RAM (open row)", "read work RAM (other row)",
 	"write work RAM (open row)", "write work RAM (other row)", "read cart ROM", "read SRAM", "write SRAM",
 	"on-chip RAM data", "VDP bitmap", "VDP tile", "VDP OAM / palette", "VDP registers", "CPU peripherals",
-	"sound", "BIOS data", "execute (states, stalls, branches)", "DMA (CPU controller)",
+	"sound", "BIOS data", "execute (states, stalls, branches)", "DMA (CPU controller)", "work RAM refresh stalls",
 };
 
 static int row = -1;
@@ -125,6 +140,8 @@ static double pending = 0.0;
 static int last_load = -1;
 static bool split_on = false;
 static double split[S_NUM];
+static int64_t refresh_due = 0;	 // the CPU cycle of the next refresh request
+static int64_t last_dram = -(1LL << 40);
 
 void save_state(State::Writer& w)
 {
@@ -135,6 +152,8 @@ void save_state(State::Writer& w)
 	w.put(fast_bm);
 	w.put(pending);
 	w.put(last_load);
+	w.put(refresh_due);
+	w.put(last_dram);
 }
 
 void load_state(State::Reader& r)
@@ -146,6 +165,8 @@ void load_state(State::Reader& r)
 	r.get(fast_bm);
 	r.get(pending);
 	r.get(last_load);
+	r.get(refresh_due);
+	r.get(last_dram);
 	collect = false;
 	data_sum = 0.0;
 }
@@ -159,6 +180,8 @@ void reset()
 	data_sum = 0.0;
 	pending = 0.0;
 	last_load = -1;
+	refresh_due = 0;
+	last_dram = -(1LL << 40);
 	if (!rom_forced) ROM = 3.0;
 }
 
@@ -167,17 +190,35 @@ static inline void add_split(int s, double c)
 	if (split_on) split[s] += c;
 }
 
+// A work RAM access now: the refresh stall it takes, if any
+static double refresh_stall()
+{
+	int period = OCPM::refresh_period_cycles();
+	if (period <= 0) return 0.0;
+	int64_t now = Timing::get_timestamp(Timing::CPU_TIMER) + (int64_t)data_sum;
+	double stall = 0.0;
+	if (now >= refresh_due)
+	{
+		if (now - last_dram <= REFRESH_RUN_GAP) stall = REFRESH_STALL;
+		refresh_due = (now / period + 1) * period;
+	}
+	last_dram = now;
+	add_split(S_REFRESH, stall);
+	return stall;
+}
+
 static double dram(uint32_t a, bool write, int units, bool* hit_out)
 {
 	int r = (int)((a & 0x7FFFF) >> 10);
 	bool hit = r == row;
 	row = r;
 	if (hit_out) *hit_out = hit;
+	double stall = refresh_stall();
 	if (write)
 	{
-		return (hit ? DRAM_WHIT : DRAM_MISS) + (units - 1) * DRAM_WHIT;
+		return stall + (hit ? DRAM_WHIT : DRAM_MISS) + (units - 1) * DRAM_WHIT;
 	}
-	return (hit ? DRAM_HIT : DRAM_MISS) + (units - 1) * DRAM_HIT;
+	return stall + (hit ? DRAM_HIT : DRAM_MISS) + (units - 1) * DRAM_HIT;
 }
 
 double fetch(uint32_t pc, bool* onchip)

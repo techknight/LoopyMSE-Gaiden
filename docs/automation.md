@@ -312,8 +312,8 @@ counter) at the start and the end of the window, so two builds can be
 compared over the same amount of game progress.
 
 `timing.model=console` charges every instruction what a real console was
-measured to charge (data accesses, literal loads, DMA, work-RAM rows, the
-VDP areas, cartridge wait states), instead of the stock model, which charges
+measured to charge (data accesses, literal loads, DMA, work-RAM rows and
+refresh, the VDP areas, cartridge wait states), instead of the stock model, which charges
 instruction fetches only and makes data-heavy code look up to twice as fast
 as it really is. `timing.cart_rom_cycles` overrides the cartridge ROM cost
 for what-if experiments. With the console model, a profile also lists what

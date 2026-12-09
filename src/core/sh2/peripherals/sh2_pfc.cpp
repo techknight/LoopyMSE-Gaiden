@@ -4,6 +4,7 @@
 #include "core/sh2/peripherals/sh2_pfc.h"
 #include "core/sh2/sh2_bus.h"
 #include "expansion/magicalshop/magicalshop.h"
+#include "video/video.h"
 
 namespace SH2::OCPM::PFC
 {
@@ -33,6 +34,11 @@ void set_cart_wiring(bool det_pb1, uint16_t pullups)
 	pb_pullups = pullups;
 }
 
+int pa13_function()
+{
+	return (gpio.ctrl1[0] >> 10) & 3;
+}
+
 void save_state(State::Writer& w)
 {
 	w.section("pfc");
@@ -59,7 +65,9 @@ uint16_t read_gpio_inputs(int port)
 			pa8_det = pb1_output ? (gpio.output[1] >> 1) & 1 : (pb_pullups >> 1) & 1;
 		}
 		constexpr int pa11_unk = 0;  //Tied hard low on all known boards, BIOS copies to an unknown VDP option
-		uint16_t value = (pa11_unk << 11) | (pa8_det << 8);
+		//PA13 is the VDP's raster signal (high while it is off)
+		int pa13_raster = Video::raster_signal_level() ? 1 : 0;
+		uint16_t value = (pa13_raster << 13) | (pa11_unk << 11) | (pa8_det << 8);
 		if (Expansion::MagicalShop::is_attached())
 		{
 			//The Magical Shop drives DET itself instead of passing it through

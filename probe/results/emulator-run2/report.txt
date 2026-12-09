@@ -1,0 +1,346 @@
+G:\LoopyMSE-Gaiden\probe\results\emulator-run2\LoopyProbe.sav: LoopyProbe log v2, 175 records
+  run 2: questions 6-10
+  built Dec  8 2026 22:13:01; phase reached: 254 (done), step 0x00 (working)
+  flags: done
+  WCR3 at boot: A800; vertical blanks counted at the last phase change: 422
+  phases logged (at vertical blank): 1 (1), 30 (20), 31 (58), 32 (207), 33 (238), 34 (379), 254 (422)
+
+== Q6: the VDP's address decoding ==
+  writes through each candidate, then the base read back (reads of a candidate follow a read of 5294)
+   1. OAM + 0x200                            0C0503FE -> base 0C0501FE: 0200, wrote 0203, base now 0200: not a mirror; candidate read the latch before, the latch after
+   2. OAM + 0x400                            0C0505FE -> base 0C0501FE: 0200, wrote 0205, base now 0200: not a mirror; candidate read the latch before, the latch after
+   3. OAM + 0x800                            0C0509FE -> base 0C0501FE: 0200, wrote 0207, base now 0200: not a mirror; candidate read the latch before, the latch after
+   4. palette + 0x200                        0C0513FE -> base 0C0511FE: 7C0F, wrote 1234, base now 7C0F: not a mirror; candidate read the latch before, the latch after
+   5. palette + 0x400                        0C0515FE -> base 0C0511FE: 7C0F, wrote 2345, base now 7C0F: not a mirror; candidate read the latch before, the latch after
+   6. palette + 0x800                        0C0519FE -> base 0C0511FE: 7C0F, wrote 3456, base now 7C0F: not a mirror; candidate read the latch before, the latch after
+   7. palette at + 0x100000 (A20)            0C1511FE -> base 0C0511FE: 7C0F, wrote 4567, base now 4567: MIRROR; candidate read 7C0F before, 4567 after
+   8. palette at + 0x200000 (A21)            0C2511FE -> base 0C0511FE: 7C0F, wrote 5678, base now 5678: MIRROR; candidate read 7C0F before, 5678 after
+   9. palette at + 0x300000 (A21 and A20)    0C3511FE -> base 0C0511FE: 7C0F, wrote 6789, base now 6789: MIRROR; candidate read 7C0F before, 6789 after
+  10. BM_SCROLLX[3] at + 0x100000            0C159006 -> base 0C059006: 0000, wrote 0123, base now 0123: MIRROR; candidate read 0000 before, 0123 after
+  11. bitmap VRAM at + 0x20000 (A17)         0C03FFFE -> base 0C01FFFE: 0000, wrote A55A, base now A55A: MIRROR; candidate read 0000 before, A55A after
+  12. bitmap VRAM at + 0x100000              0C11FFFE -> base 0C01FFFE: 0000, wrote 5AA5, base now 5AA5: MIRROR; candidate read 0000 before, 5AA5 after
+  13. tile VRAM at + 0x100000                0C14FFFE -> base 0C04FFFE: 0000, wrote 1357, base now 1357: MIRROR; candidate read 0000 before, 1357 after
+  unmapped reads (after: a read of 5294, one of 7D08, a write of 7C0F, the same address, a work RAM read):
+    0C050200: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+    0C051200: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+    0C052200: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+    0C054000: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+    0C05B00C: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+    0C05C006: 5294 7D08 7C0F 7C0F 7C0F  (the latch: the last VDP read and write)
+  => OAM + 0x200/0x400/0x800: not mirrored; palette + 0x200/0x400/0x800: not mirrored
+  => A21-A20 (0x0C1-0x0C3xxxxx): mirrored (reference: mirrored)
+  => bitmap VRAM at 0x0C020000 (A17): mirrored (reference: mirrored)
+  => unmapped VDP reads return the last value the VDP read (reference)
+
+== Q7: display artifacts from bitmap VRAM accesses during the picture ==
+  control capture of line 120 at the bars' centres: 7C00 03E0 001F 7FE0 03FF 7C1F 4210 (the bars' colours: the capture works)
+  control capture of line 60: 088A 088A 088A 088A 088A 088A 088A (backdrop 088A where no text)
+  control capture of line 190: 1A86 1A86 1A86 1A86 1A86 1A86 1A86
+  control capture of line 211: 088A 088A 7E84 7FF8 088A 088A 088A
+  test 1: no access (the control)
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
+  test 8: bitmap VRAM read, off the picture; 150,392 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
+  test 9: bitmap VRAM write, off the picture; 150,392 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
+  test 10: bitmap VRAM write, bar 1 (line 120); 150,392 accesses a frame
+    line  60:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 120:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 190:     0 pixels differ in 0 of 4 frames (most 0 in one)
+    line 211:     0 pixels differ in 0 of 4 frames (most 0 in one)
+  => capture did not see any artifacts in any test; compare the photographs
+
+== Q8: blend modes with each screen on and off ==
+  line 120: A's bars over B's backdrop; line 190: B's BG band over A's backdrop;
+  points x = 16, 17, 18, 80, 144, 208; '=' the emulator draws the same
+  mode 0 (add              ) A+B     line 120: 7CA7 7CA7 7CA7 0CBF 0FFF 4EB7  =
+  mode 0 (add              ) A+B     line 190: 2310 3BF6 6BFF 2310 2310 2310  =
+  mode 0 (add              ) A only  line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 0 (add              ) A only  line 190: 088A 088A 088A 088A 088A 088A  =
+  mode 0 (add              ) B only  line 120: 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7  =
+  mode 0 (add              ) B only  line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 0 (add              ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 0 (add              ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 1 (add, halved      ) A+B     line 120: 4443 4443 4443 0453 0653 254B  =
+  mode 1 (add, halved      ) A+B     line 190: 1188 1E0B 3631 1188 1188 1188  =
+  mode 1 (add, halved      ) A only  line 120: 3C00 3C00 3C00 000F 01EF 2108  =
+  mode 1 (add, halved      ) A only  line 190: 0445 0445 0445 0445 0445 0445  =
+  mode 1 (add, halved      ) B only  line 120: 0443 0443 0443 0443 0443 0443  =
+  mode 1 (add, halved      ) B only  line 190: 0D43 19C6 31EC 0D43 0D43 0D43  =
+  mode 1 (add, halved      ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 1 (add, halved      ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 2 (A only           ) A+B     line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 2 (A only           ) A+B     line 190: 088A 088A 088A 088A 088A 088A  =
+  mode 2 (A only           ) A only  line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 2 (A only           ) A only  line 190: 088A 088A 088A 088A 088A 088A  =
+  mode 2 (A only           ) B only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 2 (A only           ) B only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 2 (A only           ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 2 (A only           ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 3 (hi-res interleave) A+B     line 120: 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7  =
+  mode 3 (hi-res interleave) A+B     line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 3 (hi-res interleave) A only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 3 (hi-res interleave) A only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 3 (hi-res interleave) B only  line 120: 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7  =
+  mode 3 (hi-res interleave) B only  line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 3 (hi-res interleave) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 3 (hi-res interleave) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 4 (B over A         ) A+B     line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 4 (B over A         ) A+B     line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 4 (B over A         ) A only  line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 4 (B over A         ) A only  line 190: 088A 088A 088A 088A 088A 088A  =
+  mode 4 (B over A         ) B only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 4 (B over A         ) B only  line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 4 (B over A         ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 4 (B over A         ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 5 (A over B         ) A+B     line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 5 (A over B         ) A+B     line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 5 (A over B         ) A only  line 120: 7C00 7C00 7C00 001F 03FF 4210  =
+  mode 5 (A over B         ) A only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 5 (A over B         ) B only  line 120: 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7  =
+  mode 5 (A over B         ) B only  line 190: 1A86 338C 63F8 1A86 1A86 1A86  =
+  mode 5 (A over B         ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 5 (A over B         ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) A+B     line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) A+B     line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) A only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) A only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) B only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) B only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 6 (invalid 6        ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) A+B     line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) A+B     line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) A only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) A only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) B only  line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) B only  line 190: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) neither line 120: 0000 0000 0000 0000 0000 0000  =
+  mode 7 (invalid 7        ) neither line 190: 0000 0000 0000 0000 0000 0000  =
+  => every mode matches the emulator
+
+== Q9: DRAM refresh ==
+  RTCSR A508 RTCNT 6900 RTCOR 967A RCR 5A80 BCR 9000 WCR1 B9FD WCR3 A800
+  refresh request every RTCOR x clock = 122 x phi/2 = 244 cycles (+1 count if RTCOR is reached inclusively)
+  work RAM: 20000 passes of 8 reads; usual 9 cycles; slower: 0 passes none; 0 extra cycles in all
+  cartridge ROM: 20000 passes of 8 reads; usual 9 cycles; slower: 0 passes none; 0 extra cycles in all
+  on-chip RAM: 20000 passes of 8 reads; usual 9 cycles; slower: 0 passes none; 0 extra cycles in all
+  a work RAM read costs 1.00 cycles when no refresh lands (on-chip read taken as 1)
+  => work RAM: 0 slow passes of 20000 (the on-chip control: 0): no refresh stalls seen
+  => cartridge ROM: 0 slow passes of 20000 (the on-chip control: 0): no refresh stalls seen
+
+== Q10: the raster signal on PA13 ==
+  as the BIOS left them: PACR1 1D02 (PA13 code 11), PAIOR 0400, ICR 0000, IPRA 0000, IPRD 0000, PADR 2100, RASTER_DMA_CTRL reads 01E9
+  signal off: 0 changes of PA13 (level 1 at the start)
+  signal per frame: 2 changes of PA13 (level 0 at the start); 1 rises at H 1B1-1B1, V 000-000; 1 falls at H 1B1-1B1, V 1E9-1E9
+    edge 0: level 1 at V 000 H 1B1; edge 1: level 0 at V 1E9 H 1B1
+  signal per line: 480 changes of PA13 (level 0 at the start); 240 rises at H 1F0-1F3, V 000-0EF; 240 falls at H 1B0-1B3, V 001-1E9
+    edge 0: level 1 at V 000 H 1F3; edge 1: level 0 at V 001 H 1B1
+    edge 2: level 1 at V 001 H 1F1; edge 3: level 0 at V 002 H 1B3
+    edge 4: level 1 at V 002 H 1F3; edge 5: level 0 at V 003 H 1B1
+    edge 6: level 1 at V 003 H 1F1; edge 7: level 0 at V 004 H 1B3
+  PA13 code 00: IRQ1 0, DMA 0 transfers, ITU2 TCLKB 1; PACR1 1102, CHCR0 after 0029, DMAOR 0001
+  PA13 code 01: IRQ1 240, DMA 0 transfers, ITU2 TCLKB 1; PACR1 1502, CHCR0 after 0029, DMAOR 0001
+  PA13 code 10: IRQ1 0, DMA 0 transfers, ITU2 TCLKB 1; PACR1 1902, CHCR0 after 0029, DMAOR 0001
+  PA13 code 11: IRQ1 0, DMA 240 transfers, ITU2 TCLKB 1; PACR1 1D02, CHCR0 after 0029, DMAOR 0001
+  PA13 code 11 (signal off): IRQ1 0, DMA 0 transfers, ITU2 TCLKB 1; PACR1 1D02, CHCR0 after 0029, DMAOR 0001
+  => code 00: none; code 01: IRQ1; code 10: none; code 11: DREQ0
+  => as a port bit, per line: 480 changes in about 1.2 frames (the signal reaches PA13)
+
+== verdicts ==
+  Q6: OAM + 0x200/0x400/0x800: not mirrored; palette + 0x200/0x400/0x800: not mirrored
+  Q6: A21-A20 (0x0C1-0x0C3xxxxx): mirrored (reference: mirrored)
+  Q6: bitmap VRAM at 0x0C020000 (A17): mirrored (reference: mirrored)
+  Q6: unmapped VDP reads return the last value the VDP read (reference)
+  Q7: capture did not see any artifacts in any test; compare the photographs
+  Q8: every mode matches the emulator
+  Q9: work RAM: 0 slow passes of 20000 (the on-chip control: 0): no refresh stalls seen
+  Q9: cartridge ROM: 0 slow passes of 20000 (the on-chip control: 0): no refresh stalls seen
+  Q10: code 00: none; code 01: IRQ1; code 10: none; code 11: DREQ0
+  Q10: as a port bit, per line: 480 changes in about 1.2 frames (the signal reaches PA13)
+
+== all records ==
+     0  type 01 sub   1  0000 0001 0000 0000 0000 0000 0000
+     1  type 01 sub  30  0000 0014 0000 0000 0000 0000 0000
+     2  type 70 sub   1  0C05 03FE 0200 0203 0200 5294 5294
+     3  type 71 sub   1  0203 5294 0C05 01FE 0000 0000 0000
+     4  type 70 sub   2  0C05 05FE 0200 0205 0200 5294 5294
+     5  type 71 sub   2  0205 5294 0C05 01FE 0000 0000 0000
+     6  type 70 sub   3  0C05 09FE 0200 0207 0200 5294 5294
+     7  type 71 sub   3  0207 5294 0C05 01FE 0000 0000 0000
+     8  type 70 sub   4  0C05 13FE 7C0F 1234 7C0F 5294 5294
+     9  type 71 sub   4  1234 5294 0C05 11FE 0000 0000 0000
+    10  type 70 sub   5  0C05 15FE 7C0F 2345 7C0F 5294 5294
+    11  type 71 sub   5  2345 5294 0C05 11FE 0000 0000 0000
+    12  type 70 sub   6  0C05 19FE 7C0F 3456 7C0F 5294 5294
+    13  type 71 sub   6  3456 5294 0C05 11FE 0000 0000 0000
+    14  type 70 sub   7  0C15 11FE 7C0F 4567 4567 7C0F 4567
+    15  type 71 sub   7  4567 5294 0C05 11FE 0000 0000 0000
+    16  type 70 sub   8  0C25 11FE 7C0F 5678 5678 7C0F 5678
+    17  type 71 sub   8  5678 5294 0C05 11FE 0000 0000 0000
+    18  type 70 sub   9  0C35 11FE 7C0F 6789 6789 7C0F 6789
+    19  type 71 sub   9  6789 5294 0C05 11FE 0000 0000 0000
+    20  type 70 sub  10  0C15 9006 0000 0123 0123 0000 0123
+    21  type 71 sub  10  0123 5294 0C05 9006 0000 0000 0000
+    22  type 70 sub  11  0C03 FFFE 0000 A55A A55A 0000 A55A
+    23  type 71 sub  11  A55A 5294 0C01 FFFE 0000 0000 0000
+    24  type 70 sub  12  0C11 FFFE 0000 5AA5 5AA5 0000 5AA5
+    25  type 71 sub  12  5AA5 5294 0C01 FFFE 0000 0000 0000
+    26  type 70 sub  13  0C14 FFFE 0000 1357 1357 0000 1357
+    27  type 71 sub  13  1357 5294 0C04 FFFE 0000 0000 0000
+    28  type 72 sub   1  0C05 0200 5294 7D08 7C0F 7C0F 7C0F
+    29  type 72 sub   2  0C05 1200 5294 7D08 7C0F 7C0F 7C0F
+    30  type 72 sub   3  0C05 2200 5294 7D08 7C0F 7C0F 7C0F
+    31  type 72 sub   4  0C05 4000 5294 7D08 7C0F 7C0F 7C0F
+    32  type 72 sub   5  0C05 B00C 5294 7D08 7C0F 7C0F 7C0F
+    33  type 72 sub   6  0C05 C006 5294 7D08 7C0F 7C0F 7C0F
+    34  type 01 sub  31  0000 003A 0000 0000 0000 0000 0000
+    35  type 73 sub   0  0078 7CA7 7CA7 7CA7 0CBF 0FFF 4EB7
+    36  type 73 sub   0  00BE 2310 3BF6 6BFF 2310 2310 2310
+    37  type 73 sub   1  0078 7C00 7C00 7C00 001F 03FF 4210
+    38  type 73 sub   1  00BE 088A 088A 088A 088A 088A 088A
+    39  type 73 sub   2  0078 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7
+    40  type 73 sub   2  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    41  type 73 sub   3  0078 0000 0000 0000 0000 0000 0000
+    42  type 73 sub   3  00BE 0000 0000 0000 0000 0000 0000
+    43  type 73 sub  16  0078 4443 4443 4443 0453 0653 254B
+    44  type 73 sub  16  00BE 1188 1E0B 3631 1188 1188 1188
+    45  type 73 sub  17  0078 3C00 3C00 3C00 000F 01EF 2108
+    46  type 73 sub  17  00BE 0445 0445 0445 0445 0445 0445
+    47  type 73 sub  18  0078 0443 0443 0443 0443 0443 0443
+    48  type 73 sub  18  00BE 0D43 19C6 31EC 0D43 0D43 0D43
+    49  type 73 sub  19  0078 0000 0000 0000 0000 0000 0000
+    50  type 73 sub  19  00BE 0000 0000 0000 0000 0000 0000
+    51  type 73 sub  32  0078 7C00 7C00 7C00 001F 03FF 4210
+    52  type 73 sub  32  00BE 088A 088A 088A 088A 088A 088A
+    53  type 73 sub  33  0078 7C00 7C00 7C00 001F 03FF 4210
+    54  type 73 sub  33  00BE 088A 088A 088A 088A 088A 088A
+    55  type 73 sub  34  0078 0000 0000 0000 0000 0000 0000
+    56  type 73 sub  34  00BE 0000 0000 0000 0000 0000 0000
+    57  type 73 sub  35  0078 0000 0000 0000 0000 0000 0000
+    58  type 73 sub  35  00BE 0000 0000 0000 0000 0000 0000
+    59  type 73 sub  48  0078 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7
+    60  type 73 sub  48  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    61  type 73 sub  49  0078 0000 0000 0000 0000 0000 0000
+    62  type 73 sub  49  00BE 0000 0000 0000 0000 0000 0000
+    63  type 73 sub  50  0078 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7
+    64  type 73 sub  50  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    65  type 73 sub  51  0078 0000 0000 0000 0000 0000 0000
+    66  type 73 sub  51  00BE 0000 0000 0000 0000 0000 0000
+    67  type 73 sub  64  0078 7C00 7C00 7C00 001F 03FF 4210
+    68  type 73 sub  64  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    69  type 73 sub  65  0078 7C00 7C00 7C00 001F 03FF 4210
+    70  type 73 sub  65  00BE 088A 088A 088A 088A 088A 088A
+    71  type 73 sub  66  0078 0000 0000 0000 0000 0000 0000
+    72  type 73 sub  66  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    73  type 73 sub  67  0078 0000 0000 0000 0000 0000 0000
+    74  type 73 sub  67  00BE 0000 0000 0000 0000 0000 0000
+    75  type 73 sub  80  0078 7C00 7C00 7C00 001F 03FF 4210
+    76  type 73 sub  80  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    77  type 73 sub  81  0078 7C00 7C00 7C00 001F 03FF 4210
+    78  type 73 sub  81  00BE 0000 0000 0000 0000 0000 0000
+    79  type 73 sub  82  0078 0CA7 0CA7 0CA7 0CA7 0CA7 0CA7
+    80  type 73 sub  82  00BE 1A86 338C 63F8 1A86 1A86 1A86
+    81  type 73 sub  83  0078 0000 0000 0000 0000 0000 0000
+    82  type 73 sub  83  00BE 0000 0000 0000 0000 0000 0000
+    83  type 73 sub  96  0078 0000 0000 0000 0000 0000 0000
+    84  type 73 sub  96  00BE 0000 0000 0000 0000 0000 0000
+    85  type 73 sub  97  0078 0000 0000 0000 0000 0000 0000
+    86  type 73 sub  97  00BE 0000 0000 0000 0000 0000 0000
+    87  type 73 sub  98  0078 0000 0000 0000 0000 0000 0000
+    88  type 73 sub  98  00BE 0000 0000 0000 0000 0000 0000
+    89  type 73 sub  99  0078 0000 0000 0000 0000 0000 0000
+    90  type 73 sub  99  00BE 0000 0000 0000 0000 0000 0000
+    91  type 73 sub 112  0078 0000 0000 0000 0000 0000 0000
+    92  type 73 sub 112  00BE 0000 0000 0000 0000 0000 0000
+    93  type 73 sub 113  0078 0000 0000 0000 0000 0000 0000
+    94  type 73 sub 113  00BE 0000 0000 0000 0000 0000 0000
+    95  type 73 sub 114  0078 0000 0000 0000 0000 0000 0000
+    96  type 73 sub 114  00BE 0000 0000 0000 0000 0000 0000
+    97  type 73 sub 115  0078 0000 0000 0000 0000 0000 0000
+    98  type 73 sub 115  00BE 0000 0000 0000 0000 0000 0000
+    99  type 01 sub  32  0000 00CF 0000 0000 0000 0000 0000
+   100  type 80 sub   0  A508 6900 967A 5A80 9000 B9FD A800
+   101  type 81 sub   1  0009 4E20 FFFF FFFF FFFF FFFF 4E20
+   102  type 82 sub   1  0000 0000 0000 0000 0000 0000 0000
+   103  type 82 sub   1  0001 0000 0000 0000 0000 0000 0000
+   104  type 82 sub   1  0002 0000 0000 0000 0000 0000 0000
+   105  type 82 sub   1  0003 0000 0000 0000 0000 0000 0000
+   106  type 82 sub   1  0004 0000 0000 0000 0000 0000 0000
+   107  type 82 sub   1  0005 0000 0000 0000 0000 0000 0000
+   108  type 82 sub   1  0006 0000 0000 0000 0000 0000 0000
+   109  type 82 sub   1  0007 0000 0000 0000 0000 0000 0000
+   110  type 83 sub   1  0009 0000 4E20 0009 0900 0104 0000
+   111  type 81 sub   2  0009 4E20 FFFF FFFF FFFF FFFF 4E20
+   112  type 82 sub   2  0000 0000 0000 0000 0000 0000 0000
+   113  type 82 sub   2  0001 0000 0000 0000 0000 0000 0000
+   114  type 82 sub   2  0002 0000 0000 0000 0000 0000 0000
+   115  type 82 sub   2  0003 0000 0000 0000 0000 0000 0000
+   116  type 82 sub   2  0004 0000 0000 0000 0000 0000 0000
+   117  type 82 sub   2  0005 0000 0000 0000 0000 0000 0000
+   118  type 82 sub   2  0006 0000 0000 0000 0000 0000 0000
+   119  type 82 sub   2  0007 0000 0000 0000 0000 0000 0000
+   120  type 83 sub   2  0009 0000 4E20 0009 0E00 0100 0000
+   121  type 81 sub   3  0009 4E20 FFFF FFFF FFFF FFFF 4E20
+   122  type 82 sub   3  0000 0000 0000 0000 0000 0000 0000
+   123  type 82 sub   3  0001 0000 0000 0000 0000 0000 0000
+   124  type 82 sub   3  0002 0000 0000 0000 0000 0000 0000
+   125  type 82 sub   3  0003 0000 0000 0000 0000 0000 0000
+   126  type 82 sub   3  0004 0000 0000 0000 0000 0000 0000
+   127  type 82 sub   3  0005 0000 0000 0000 0000 0000 0000
+   128  type 82 sub   3  0006 0000 0000 0000 0000 0000 0000
+   129  type 82 sub   3  0007 0000 0000 0000 0000 0000 0000
+   130  type 83 sub   3  0009 0000 4E20 0009 0F00 0170 0000
+   131  type 01 sub  33  0000 00EE 0000 0000 0000 0000 0000
+   132  type 60 sub   1  003C 0000 0000 0000 FFFF 0000 0000
+   133  type 62 sub  60  088A 088A 088A 088A 088A 088A 088A
+   134  type 60 sub   1  0078 0000 0000 0000 FFFF 0000 0000
+   135  type 62 sub 120  7C00 03E0 001F 7FE0 03FF 7C1F 4210
+   136  type 60 sub   1  00BE 0000 0000 0000 FFFF 0000 0000
+   137  type 62 sub 190  1A86 1A86 1A86 1A86 1A86 1A86 1A86
+   138  type 60 sub   1  00D3 0000 0000 0000 FFFF 0000 0000
+   139  type 62 sub 211  088A 088A 7E84 7FF8 088A 088A 088A
+   140  type 61 sub   1  496F 0000 0000 0000 0000 0000 0000
+   141  type 60 sub   8  003C 0000 0000 0000 FFFF 0000 0000
+   142  type 60 sub   8  0078 0000 0000 0000 FFFF 0000 0000
+   143  type 60 sub   8  00BE 0000 0000 0000 FFFF 0000 0000
+   144  type 60 sub   8  00D3 0000 0000 0000 FFFF 0000 0000
+   145  type 61 sub   8  496F 0002 0C01 FFFE 0000 0000 0000
+   146  type 60 sub   9  003C 0000 0000 0000 FFFF 0000 0000
+   147  type 60 sub   9  0078 0000 0000 0000 FFFF 0000 0000
+   148  type 60 sub   9  00BE 0000 0000 0000 FFFF 0000 0000
+   149  type 60 sub   9  00D3 0000 0000 0000 FFFF 0000 0000
+   150  type 61 sub   9  496F 0001 0C01 FFFE 0000 0000 0000
+   151  type 60 sub  10  003C 0000 0000 0000 FFFF 0000 0000
+   152  type 60 sub  10  0078 0000 0000 0000 FFFF 0000 0000
+   153  type 60 sub  10  00BE 0000 0000 0000 FFFF 0000 0000
+   154  type 60 sub  10  00D3 0000 0000 0000 FFFF 0000 0000
+   155  type 61 sub  10  496F 0001 0C00 7828 0000 0000 0000
+   156  type 01 sub  34  0000 017B 0000 0000 0000 0000 0000
+   157  type 90 sub   0  1D02 0400 0000 0000 2100 01E9 0000
+   158  type 91 sub   0  0000 0001 0000 FFFF 0000 FFFF 0000
+   159  type 92 sub   0  0000 FFFF 0000 FFFF 0000 7530 0000
+   160  type 91 sub   1  0002 0000 0001 01B1 01B1 0000 0000
+   161  type 92 sub   1  0001 01B1 01B1 01E9 01E9 7530 0002
+   162  type 93 sub   1  0000 0001 0000 01B1 0000 01E9 01B1
+   163  type 91 sub   3  01E0 0000 00F0 01F0 01F3 0000 00EF
+   164  type 92 sub   3  00F0 01B0 01B3 0001 01E9 7530 01E0
+   165  type 93 sub   3  0000 0001 0000 01F3 0000 0001 01B1
+   166  type 93 sub   3  0002 0001 0001 01F1 0000 0002 01B3
+   167  type 93 sub   3  0004 0001 0002 01F3 0000 0003 01B1
+   168  type 93 sub   3  0006 0001 0003 01F1 0000 0004 01B3
+   169  type 94 sub   0  0000 0000 0001 1102 0029 0001 0000
+   170  type 94 sub   1  00F0 0000 0001 1502 0029 0001 0000
+   171  type 94 sub   2  0000 0000 0001 1902 0029 0001 0000
+   172  type 94 sub   3  0000 00F0 0001 1D02 0029 0001 0000
+   173  type 94 sub  19  0000 0000 0001 1D02 0029 0001 0000
+   174  type 01 sub 254  0000 01A6 0000 0000 0000 0000 0000

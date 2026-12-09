@@ -24,6 +24,10 @@ void io_write8(uint32_t addr, uint8_t value);
 void io_write16(uint32_t addr, uint16_t value);
 void io_write32(uint32_t addr, uint32_t value);
 
+//CPU cycles between DRAM refresh requests, as the bus controller is set
+//(RTCSR's clock times RTCOR; 0 while refresh is off)
+int refresh_period_cycles();
+
 uint8_t oram_read8(uint32_t addr);
 uint16_t oram_read16(uint32_t addr);
 uint32_t oram_read32(uint32_t addr);

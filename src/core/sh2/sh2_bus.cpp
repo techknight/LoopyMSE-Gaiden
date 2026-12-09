@@ -67,10 +67,21 @@ static uint32_t translate_addr(uint32_t addr)
 	//The on-chip region (bits 24-27 == 0xF) is NOT mirrored - all other regions are mirrored
 	if ((addr & 0x0F000000) != 0x0F000000)
 	{
-		return addr & ~0xF8000000;
+		addr &= ~0xF8000000;
+		//Area 4 is the VDP's, which decodes A19-A0 only: 0x0C0xxxxx repeats at
+		//0x0C1xxxxx-0x0C3xxxxx (measured with LoopyProbe run 2), and A23-A22 do
+		//not reach it
+		if ((addr & 0x07000000) == 0x04000000) addr &= 0x040FFFFF;
+		return addr;
 	}
 
 	return addr & ~0xF0000000;
+}
+
+//The VDP's address space (after translate_addr), where its data latch applies
+static inline bool in_vdp_space(uint32_t addr)
+{
+	return (addr & 0xFFF00000) == 0x04000000;
 }
 
 #define MMIO_ACCESS(access, ...)                                                                                      \
@@ -116,22 +127,25 @@ static bool first_unmapped(UnmappedKind kind)
 
 #define UNMAPPED_NOTE " (pc %08X; further ones from this instruction are not logged)"
 
+//An address nothing answers reads 0, except in the VDP's space, where it reads
+//the last data on the VDP's bus (Video::data_latch)
 uint8_t unmapped_read8(uint32_t addr)
 {
 	if (first_unmapped(READ8)) Log::warn("[SH2] unmapped read8 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
-	return 0;
+	if (!in_vdp_space(addr)) return 0;
+	return (addr & 1) ? (uint8_t)Video::data_latch() : (uint8_t)(Video::data_latch() >> 8);
 }
 
 uint16_t unmapped_read16(uint32_t addr)
 {
 	if (first_unmapped(READ16)) Log::warn("[SH2] unmapped read16 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
-	return 0;
+	return in_vdp_space(addr) ? Video::data_latch() : 0;
 }
 
 uint32_t unmapped_read32(uint32_t addr)
 {
 	if (first_unmapped(READ32)) Log::warn("[SH2] unmapped read32 %08X" UNMAPPED_NOTE, addr, sh2.executing_addr);
-	return 0;
+	return in_vdp_space(addr) ? Video::data_latch() * 0x10001u : 0;
 }
 
 void unmapped_write8(uint32_t addr, uint8_t value)
@@ -162,6 +176,40 @@ void unmapped_write32(uint32_t addr, uint32_t value)
 	}
 }
 
+//The MMIO accesses, with the VDP's data latch kept by the callers: a 16-bit
+//access leaves its data there, a 32-bit one (two bus cycles) its low half.
+//Byte accesses (the VDP's 8-bit mirror) leave it as it was: what they do to
+//it is not measured.
+static uint8_t mmio_read8(uint32_t addr)
+{
+	MMIO_ACCESS(read8, addr);
+}
+
+static uint16_t mmio_read16(uint32_t addr)
+{
+	MMIO_ACCESS(read16, addr);
+}
+
+static uint32_t mmio_read32(uint32_t addr)
+{
+	MMIO_ACCESS(read32, addr);
+}
+
+static void mmio_write8(uint32_t addr, uint8_t value)
+{
+	MMIO_ACCESS(write8, addr, value);
+}
+
+static void mmio_write16(uint32_t addr, uint16_t value)
+{
+	MMIO_ACCESS(write16, addr, value);
+}
+
+static void mmio_write32(uint32_t addr, uint32_t value)
+{
+	MMIO_ACCESS(write32, addr, value);
+}
+
 uint8_t read8(uint32_t addr)
 {
 	COST(1, false, 0);
@@ -172,7 +220,7 @@ uint8_t read8(uint32_t addr)
 		return mem[addr & 0xFFF];
 	}
 
-	MMIO_ACCESS(read8, addr);
+	return mmio_read8(addr);
 }
 
 uint16_t read16(uint32_t addr)
@@ -185,10 +233,14 @@ uint16_t read16(uint32_t addr)
 	{
 		uint16_t value;
 		memcpy(&value, mem + (addr & 0xFFF), 2);
-		return Common::bswp16(value);
+		value = Common::bswp16(value);
+		if (in_vdp_space(addr)) Video::set_data_latch(value);  //bitmap VRAM
+		return value;
 	}
 
-	MMIO_ACCESS(read16, addr);
+	uint16_t value = mmio_read16(addr);
+	if (in_vdp_space(addr)) Video::set_data_latch(value);
+	return value;
 }
 
 uint32_t read32(uint32_t addr)
@@ -201,10 +253,14 @@ uint32_t read32(uint32_t addr)
 	{
 		uint32_t value;
 		memcpy(&value, mem + (addr & 0xFFF), 4);
-		return Common::bswp32(value);
+		value = Common::bswp32(value);
+		if (in_vdp_space(addr)) Video::set_data_latch((uint16_t)value);
+		return value;
 	}
 
-	MMIO_ACCESS(read32, addr);
+	uint32_t value = mmio_read32(addr);
+	if (in_vdp_space(addr)) Video::set_data_latch((uint16_t)value);
+	return value;
 }
 
 void write8(uint32_t addr, uint8_t value)
@@ -219,7 +275,7 @@ void write8(uint32_t addr, uint8_t value)
 		return;
 	}
 	ROM_CHECK();
-	MMIO_ACCESS(write8, addr, value);
+	mmio_write8(addr, value);
 }
 
 void write16(uint32_t addr, uint16_t value)
@@ -231,12 +287,14 @@ void write16(uint32_t addr, uint16_t value)
 	uint8_t* mem = sh2.write_pagetable[addr >> 12];
 	if (mem)
 	{
+		if (in_vdp_space(addr)) Video::set_data_latch(value);  //bitmap VRAM
 		value = Common::bswp16(value);
 		memcpy(mem + (addr & 0xFFF), &value, 2);
 		return;
 	}
 	ROM_CHECK();
-	MMIO_ACCESS(write16, addr, value);
+	if (in_vdp_space(addr)) Video::set_data_latch(value);
+	mmio_write16(addr, value);
 }
 
 void write32(uint32_t addr, uint32_t value)
@@ -248,12 +306,14 @@ void write32(uint32_t addr, uint32_t value)
 	uint8_t* mem = sh2.write_pagetable[addr >> 12];
 	if (mem)
 	{
+		if (in_vdp_space(addr)) Video::set_data_latch((uint16_t)value);
 		value = Common::bswp32(value);
 		memcpy(mem + (addr & 0xFFF), &value, 4);
 		return;
 	}
 	ROM_CHECK();
-	MMIO_ACCESS(write32, addr, value);
+	if (in_vdp_space(addr)) Video::set_data_latch((uint16_t)value);
+	mmio_write32(addr, value);
 }
 
 int read_cycles(uint32_t addr)

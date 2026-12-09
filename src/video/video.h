@@ -86,6 +86,15 @@ uint16_t* get_display_output();
 // shown; the VDP's own scanline capture still sees the VDP's picture.
 void set_video_input(const uint16_t* picture);
 
+// The raster signal's level on the CPU's PA13 pin (RASTER_DMA_CTRL)
+bool raster_signal_level();
+
+// The VDP's data latch: every 16-bit read or write of the VDP's address space
+// leaves its data there, and a read of an address the VDP does not decode
+// returns it (measured with LoopyProbe run 2).
+void set_data_latch(uint16_t value);
+uint16_t data_latch();
+
 // For VDP dumps: the last frame's picture of one layer, DISPLAY_WIDTH wide and
 // get_display_scanlines() tall, RGB555 with bit 15 set where the layer drew
 enum class Layer
