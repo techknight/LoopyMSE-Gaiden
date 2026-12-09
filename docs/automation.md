@@ -141,6 +141,7 @@ Conditions:
 | `dump WHAT FILE` | Write raw memory: `ram` (work RAM), `sram` (the save), `bitmap` (bitmap VRAM), `tiles` (tile VRAM), `oam`, `palette`, `onchip` |
 | `dump vdp DIR` | Write the video chip's memory and pictures of it into the folder DIR, as F9 does: raw VRAM, OAM and palette, tile sheets, the palette, the OAM decoded, every VDP register, and the last frame of every layer (the file list is in the [Readme](../assets/README.md)) |
 | `save-state FILE` / `load-state FILE` | Save or load a savestate (see below) |
+| `video-in FILE` / `video-in none` | Put a picture or a video on the Magical Shop's video input, or take it away (see below) |
 | `assert mem ADDR OP VALUE ["message"]` | End the run with code 4 if the comparison fails |
 | `reboot` | Power-cycle the Loopy (the frame count goes on) |
 | `speed FACTOR` | Change speed (0 = as fast as possible) |
@@ -231,6 +232,61 @@ script give identical files.
 ```
 LoopyMSE game.bin --script demo.txt --hidden --fast --record demo.mp4
 ```
+
+## The Magical Shop
+
+The Magical Shop (XK-700) is a cartridge with a composite video input and a
+pass-through slot. Its program captures a still from whatever plays into the
+input and makes stickers of it; Lupiton no Wonder Palette, in its slot,
+drives it the same way to import a picture. The emulator plays a picture or
+a video file into that input:
+
+| Setting | Meaning |
+| --- | --- |
+| `magical_shop.input=FILE` (`--video-in FILE`) | A picture (PNG, JPG, BMP) or a video on the video input; empty = no signal |
+| `magical_shop.attach=auto\|on\|off` | `auto` (default) attaches the accessory for the Magical Shop's own ROM, and for any game when `magical_shop.input` is set |
+| `record.ffmpeg=PROGRAM` | The ffmpeg that reads videos (default `ffmpeg`, on the PATH) |
+
+The input is fitted into the 4:3 frame without changing its shape (the
+space left over is black). When the program switches the TV to the video
+input, the emulator shows it; a capture writes the frame on screen into work
+RAM as the accessory does. Without an input the Magical Shop reports that it
+finds no video signal.
+
+A file that is not a picture is read as a video through ffmpeg (its first
+video and sound streams). It plays one frame per emulated frame, resampled to
+the console's 59.74 frames a second, while the console shows the video input
+or plays its sound, and waits otherwise; it starts at the beginning at
+power-on and whenever the input is set, and loops at the end. So a run with
+the same script captures the same frame every time, at any speed. To catch a
+moment, watch the live picture and press the button then, or count frames
+from the point where the program switches to the input.
+
+The video's sound is mixed into the console's while the program passes the
+input's sound to the TV: the Magical Shop does in its "TV+BGM" and "TV" sound
+settings (in "TV", from its menus on), Lupiton while it shows the input.
+Recordings (`record.*`) include it, in step with emulated time.
+
+`video-in FILE` (or `video-in none`) in a script or on the control channel
+changes the input during a run. It needs the accessory attached from the
+start: for a game other than the Magical Shop's own ROM, give an input at
+startup or set `magical_shop.attach=on`.
+
+```
+LoopyMSE "Magical Shop (Japan).bin" --video-in photo.jpg
+LoopyMSE "Magical Shop (Japan).bin" --video-in holiday.mp4
+```
+
+A savestate records whether the accessory was attached and how far a video
+has played, and loads only into a run that has the accessory the same way.
+The file itself is input, like the pad: it is not in the state, so give the
+same file when loading. Loading a state far into a video decodes the video up
+to that point first.
+
+Not measured on hardware: how long the CPU waits while the accessory writes
+the picture (one frame is assumed), and which part of the input frame it
+takes (all of it, here). The details the emulation rests on are in
+`src/expansion/magicalshop/magicalshop.h`.
 
 ## Debugging
 

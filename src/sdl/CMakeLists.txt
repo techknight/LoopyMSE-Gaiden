@@ -9,8 +9,12 @@ add_executable (LoopyMSE
     "main.cpp"
     "recorder.h"
     "recorder.cpp"
+    "subprocess.h"
+    "subprocess.cpp"
     "vdpdump.h"
     "vdpdump.cpp"
+    "videoin.h"
+    "videoin.cpp"
 )
 
 target_link_libraries (LoopyMSE PRIVATE

@@ -10,6 +10,8 @@ constexpr uint32_t MAPPED_END = 0x040B0000;
 
 void initialize(Config::CartInfo& cart);
 void shutdown();
+// Once at the end of every emulated frame
+void end_frame();
 void save_state(State::Writer& w);
 void load_state(State::Reader& r);
 

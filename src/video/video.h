@@ -72,12 +72,19 @@ int get_display_scanlines();
 int get_vcount();
 // Emulated frames per emulated second (59.74)
 double get_frame_rate();
+// The same, exactly: num / den frames per second (160000000 / 2678299)
+void get_frame_rate_fraction(int64_t& num, int64_t& den);
 // Report palette and OAM writes that land on a line being drawn
 void set_raster_warnings(bool enabled);
 // Draw what palette, OAM and tile VRAM accesses during a line do to it
 void set_raster_artifacts(bool enabled);
 uint16_t get_background_color();
 uint16_t* get_display_output();
+// The console's video switch: from the next line drawn on, show this picture
+// instead of the VDP's (DISPLAY_WIDTH x DISPLAY_HEIGHT, RGB555 with bit 15
+// set; nullptr: the VDP's picture). Screenshots and recordings get what is
+// shown; the VDP's own scanline capture still sees the VDP's picture.
+void set_video_input(const uint16_t* picture);
 
 // For VDP dumps: the last frame's picture of one layer, DISPLAY_WIDTH wide and
 // get_display_scanlines() tall, RGB555 with bit 15 set where the layer drew

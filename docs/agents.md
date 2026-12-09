@@ -115,6 +115,7 @@ A past `@FRAME` runs immediately.
 | `dump WHAT FILE` | no | raw bytes; WHAT = ram sram bitmap tiles oam palette onchip |
 | `dump vdp DIR` | no | folder: tiles/bitmap/oam/palette .bin, tiles-4bpp.png, tiles-8bpp.png, palette.png, oam.txt, registers.txt, layer-*.png, screen-a/b.png, display.png |
 | `save-state FILE` / `load-state FILE` | no | failure: exit code 1 |
+| `video-in FILE\|none` | no | picture or video on the Magical Shop's video input (a video restarts from its first frame); the accessory must be attached; failure: exit code 1 |
 | `reboot` | no | |
 | `speed X` | no | 0 = unlimited |
 | `echo TEXT` | no | to the log (control channel: an `echo` reply) |
@@ -172,6 +173,7 @@ command line beats the ini file; `--no-ini` ignores the file.
 | `--strict` | `debug.strict` | fail on unimplemented hardware or faults |
 | `--load-state F` | `automation.load_state` | |
 | `--record F` | `record.video` | needs ffmpeg |
+| `--video-in F` | `magical_shop.input` | PNG/JPG/BMP, or a video through ffmpeg (`record.ffmpeg`), on the Magical Shop's video input; attaches the accessory (`magical_shop.attach=auto`), which the Magical Shop's own ROM always gets. A video advances one frame per emulated frame only while the program shows the input or plays its sound, from its start at power-on: deterministic, and in savestates. Its sound is mixed in (and recorded) while the program passes it to the TV |
 | `--profile F` | `profile.file` | with `profile.from` / `profile.to` |
 
 Unattended runs (a script, the control channel, a non-normal window, a frame

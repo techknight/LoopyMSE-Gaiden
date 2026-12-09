@@ -71,6 +71,13 @@ void ctrl_write32(uint32_t addr, uint32_t value);
 void midi_byte_in(uint8_t value);
 void set_mute(bool mute_in);
 
+// Sound from outside the console mixed into its output (the Magical Shop's
+// video input): interleaved stereo floats at get_input_sample_rate(), sent a
+// frame's worth at a time from the emulation thread. The rate is 0 when there
+// is no sound output; then there is nothing to send.
+int get_input_sample_rate();
+void mix_input(const float* samples, int frames);
+
 void wav_queue(std::string path, float volume);
 void wav_stop();
 

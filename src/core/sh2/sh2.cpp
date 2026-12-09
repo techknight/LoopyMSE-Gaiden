@@ -34,6 +34,15 @@ CPU sh2;
 static double cost_owed = 0.0;
 static uint32_t cost_addr = 0;
 
+// Cycles a device holding the bus asked the CPU to wait (stall()), added to
+// the wait for the next fetch as soon as the current instruction is done
+static int stall_owed = 0;
+
+void stall(int cycles)
+{
+	stall_owed += cycles;
+}
+
 static bool can_accept_exception(int vector_id, int prio)
 {
 	int imask = (sh2.sr >> 4) & 0xF;
@@ -140,6 +149,7 @@ void initialize()
 
 	cost_owed = 0.0;
 	cost_addr = 0;
+	stall_owed = 0;
 	Cost::reset();
 
 	Timing::register_timer(Timing::CPU_TIMER, &sh2.cycles_left, run);
@@ -275,6 +285,16 @@ void run()
 			else if (execute_valid)
 			{
 				SH2::Interpreter::run(execute_instruction, execute_src_addr);
+			}
+			if (stall_owed)
+			{
+				//A device took the bus during this instruction: the next fetch
+				//waits for it, and so do interrupts
+				if (Cost::enabled)
+					cost_owed += stall_owed;
+				else
+					sh2.fetch_cycles += stall_owed;
+				stall_owed = 0;
 			}
 			if (Cost::enabled)
 			{

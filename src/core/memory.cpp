@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 #include <memory>
 #include "core/memory.h"
@@ -87,6 +88,13 @@ uint8_t** get_sh2_pagetable()
 uint8_t** get_sh2_write_pagetable()
 {
 	return state->sh2_write_pagetable.data();
+}
+
+void write_ram(uint32_t offset, const uint8_t* data, size_t size)
+{
+	offset &= RAM_SIZE - 1;
+	size = std::min(size, (size_t)(RAM_SIZE - offset));
+	memcpy(state->ram + offset, data, size);
 }
 
 void save_state(::State::Writer& w)

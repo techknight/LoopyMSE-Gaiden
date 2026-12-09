@@ -14,6 +14,20 @@ Based on LoopyMSE 0.5.3.
 - `input.device=auto` plugs the mouse in for the known mouse games.
 - Autodrive: a cooperating homebrew cartridge can steer the mouse.
 
+### Magical Shop
+- The Magical Shop (XK-700) video capture accessory, worked out from its
+  program: a picture or video file plays into its video input
+  (`--video-in FILE`, `magical_shop.input`; videos through ffmpeg). When the
+  program switches the TV to the input, it is shown; a capture writes the
+  frame on screen into work RAM as the accessory does (256 x 224, Y with R-Y
+  and B-Y), and the program turns it into stickers. A video advances one frame
+  per emulated frame while it is seen or heard, so runs and savestates repeat
+  exactly, and its sound is mixed in (and recorded) while the program passes
+  it to the TV (PA9).
+- The Magical Shop's own ROM, whose header is blank, is recognised and gets
+  the accessory attached; any game gets it when a picture is given
+  (`magical_shop.attach`). `video-in FILE` changes the input from a script.
+
 ### Automation
 - A frame-exact command language for scripts (`--script`) and a live control
   channel on stdin (`--control`). It covers pad and mouse input, waits on
@@ -49,6 +63,10 @@ Based on LoopyMSE 0.5.3.
   so MIDI no longer runs 25 % fast); TEND and the TXI/TEI interrupts.
 - An interrupt held back by the CPU's mask is taken once the mask is
   lowered.
+- Synchronized ITU channels (TSNC): a counter write presets all of them, and
+  a channel set to synchronous clear restarts with its partners, as the BIOS's
+  print setup has ITU4 do with ITU3. TFCR reads back, and only its PWM and
+  buffer modes are reported as unimplemented.
 - The DMA transfer-end interrupt; the 16-bit halves of the DMA address
   registers and 32-bit writes of the count and control registers.
 - Unimplemented register accesses and modes are reported (and counted for
@@ -95,6 +113,9 @@ Based on LoopyMSE 0.5.3.
   (`Game (v1.0)`) also keeps its name; savestate slots are named the same
   way.
 - The save file is only rewritten when it has changed.
+- An unmapped memory access is logged once per instruction, so a loop that
+  clears past the end of a memory (Lupiton's OAM clear) logs one line instead
+  of hundreds.
 - An empty value in the ini file no longer discards the whole file.
 
 ### Builds

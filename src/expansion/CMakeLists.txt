@@ -3,4 +3,6 @@ add_library (expansion STATIC
 	"expansion.cpp"
 	"msm665x/msm665x.h"
 	"msm665x/msm665x.cpp"
+	"magicalshop/magicalshop.h"
+	"magicalshop/magicalshop.cpp"
 )

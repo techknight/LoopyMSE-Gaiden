@@ -42,6 +42,8 @@ You can use the keyboard or a gamepad / controller to emulate controller input.
 
 The Loopy Mouse is also emulated. With `[input] device=auto` (the default), the mouse is plugged in at startup for the games known to use it: Pasocom Collection, Loopy Town no Oheya ga Hoshii!, Little Romance, Lupiton no Wonder Palette and Chakrakun no Omajinai Paradise. Use `device=mouse` or `device=pad` to choose yourself. At any time F2 plugs in the mouse and F1 the gamepad; as on real hardware, the gamepad is disconnected while the mouse is plugged in. Click the window to capture your mouse and start playing, and press F2 again to release it. Games that only check for the mouse at startup may need a reboot (F12) after plugging it in.
 
+The Magical Shop, the accessory that captures stills from a VCR or camera for stickers, is emulated with a picture or video file standing in for the VCR: start the Magical Shop's ROM with `--video-in photo.jpg` (PNG, JPG or BMP) or `--video-in clip.mp4` (any video ffmpeg can read; ffmpeg must be installed), or set `[magical_shop] input` in `loopymse.ini`. When it switches to the TV you see the picture, and taking a picture captures it. A video plays while it is on screen (or its sound is on) and waits otherwise, starting from its beginning when the Loopy is switched on, and loops; you hear its sound as the Magical Shop's sound setting says (TV+BGM, BGM or TV). The Magical Shop has no mouse support: use the controller or keyboard with it. Lupiton no Wonder Palette, which imports pictures from the Magical Shop, gets the accessory attached whenever an input is given. Without one, the Magical Shop reports that it finds no video signal.
+
 Default controls (remap in `loopymse.ini`):
 
 | Loopy | Keyboard |

@@ -51,6 +51,7 @@ enum class Op
 	SaveState,
 	LoadState,
 	Dump,
+	VideoIn,
 };
 
 enum class CondKind
@@ -584,6 +585,12 @@ bool parse_line(const std::string& line, int line_number, bool is_control, std::
 		c.op = op == "save-state" ? Op::SaveState : Op::LoadState;
 		c.text = t[i + 1];
 	}
+	else if (op == "video-in")
+	{
+		if (!need_args(t, i, 1, "video-in FILE|none", error)) return false;
+		c.op = Op::VideoIn;
+		c.text = t[i + 1];
+	}
 	else if (op == "dump")
 	{
 		if (!need_args(t, i, 2, "dump ram|sram|bitmap|tiles|oam|palette|onchip FILE, or dump vdp DIR", error))
@@ -888,6 +895,17 @@ bool execute(Program& p, Command& c, uint64_t frame)
 		fail(p, c, frame, EXIT_USAGE, err);
 		return false;
 	}
+	case Op::VideoIn:
+		if (!hooks.video_in)
+		{
+			err = "the video input is not available";
+		}
+		else if (hooks.video_in(c.text, err))
+		{
+			return true;
+		}
+		fail(p, c, frame, EXIT_USAGE, err);
+		return false;
 	case Op::Dump:
 		if (!hooks.dump)
 		{

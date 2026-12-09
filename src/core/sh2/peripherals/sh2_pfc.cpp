@@ -3,6 +3,7 @@
 #include <cassert>
 #include "core/sh2/peripherals/sh2_pfc.h"
 #include "core/sh2/sh2_bus.h"
+#include "expansion/magicalshop/magicalshop.h"
 
 namespace SH2::OCPM::PFC
 {
@@ -58,14 +59,38 @@ uint16_t read_gpio_inputs(int port)
 			pa8_det = pb1_output ? (gpio.output[1] >> 1) & 1 : (pb_pullups >> 1) & 1;
 		}
 		constexpr int pa11_unk = 0;  //Tied hard low on all known boards, BIOS copies to an unknown VDP option
-		return (pa11_unk << 11) | (pa8_det << 8);
+		uint16_t value = (pa11_unk << 11) | (pa8_det << 8);
+		if (Expansion::MagicalShop::is_attached())
+		{
+			//The Magical Shop drives DET itself instead of passing it through
+			namespace MS = Expansion::MagicalShop;
+			value = (value & ~MS::PORT_A_MASK) | MS::port_a_inputs();
+		}
+		return value;
 	}
 	else if (port == 1)
 	{
 		// Port B: the inputs the cartridge pulls up
-		return pb_pullups;
+		uint16_t value = pb_pullups;
+		if (Expansion::MagicalShop::is_attached())
+		{
+			namespace MS = Expansion::MagicalShop;
+			value = (value & ~MS::PORT_B_MASK) | MS::port_b_inputs();
+		}
+		return value;
 	}
 	return 0;
+}
+
+//Tell a device on the cartridge port what the CPU now drives
+static void outputs_changed()
+{
+	if (!Expansion::MagicalShop::is_attached()) return;
+	uint16_t port_a = gpio.output[0] & gpio.direction[0];
+	uint16_t port_b = gpio.output[1] & gpio.direction[1];
+	//PA8 and PA7 as /BREQ and /BACK (PACR1 bit 0, PACR2 bit 14)
+	bool bus_request = (gpio.ctrl1[0] & 1) && (gpio.ctrl2[0] & 0x4000);
+	Expansion::MagicalShop::port_outputs(port_a, port_b, bus_request);
 }
 
 uint16_t read16(uint32_t addr)
@@ -142,6 +167,7 @@ void write16(uint32_t addr, uint16_t value)
 	default:
 		Log::warn("[PFC] unmapped write %08X: %04X", addr, value);
 	}
+	outputs_changed();
 }
 
 void initialize()
