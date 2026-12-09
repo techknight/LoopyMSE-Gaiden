@@ -115,8 +115,33 @@ jobs:
       shell: msys2 {0}
       run: cmake --build "${{ steps.strings.outputs.build-output-dir }}" --config ${{ matrix.build_type }} --target install
 
+    # The download: dist/ as a folder named LoopyMSE-Gaiden in a zip made here,
+    # which keeps the executable bits and symlinks (an artifact of loose files
+    # loses them). The same zip goes into a release.
+    - name: Package
+      id: package
+      shell: bash
+      run: |
+        version=$(sed -n 's/^set (PROJECT_VERSION \(.*\))$/\1/p' CMakeLists.txt)
+        case "${{ matrix.os }}" in
+          windows-*) platform=windows ;;
+          ubuntu-*) platform=ubuntu ;;
+          macos-15-intel) platform=macos-intel ;;
+          macos-*) platform=macos-arm64 ;;
+        esac
+        name="loopymse-$version-$platform"
+        echo "name=$name" >> "$GITHUB_OUTPUT"
+        mkdir -p package
+        cp -R "${{ steps.strings.outputs.build-output-dir }}/dist" package/LoopyMSE-Gaiden
+        cd package
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          pwsh -NoProfile -Command "Compress-Archive -Path LoopyMSE-Gaiden -DestinationPath ../$name.zip"
+        else
+          zip -r -y -q "../$name.zip" LoopyMSE-Gaiden
+        fi
+
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ matrix.os == 'macos-15-intel' && 'macos-intel' || matrix.os == 'macos-latest' && 'macos-arm64' || matrix.os }}
-        path: ${{ steps.strings.outputs.build-output-dir }}/dist/
+        name: ${{ steps.package.outputs.name }}
+        path: ${{ steps.package.outputs.name }}.zip

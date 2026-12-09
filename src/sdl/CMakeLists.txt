@@ -52,6 +52,10 @@ elseif (APPLE)
         MACOSX_BUNDLE_ICONFILE ${ICON_NAME}
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/Info.plist
     )
+else ()
+    # Linux: the SDL libraries this build makes go beside the program (see
+    # INSTALLATION), which looks for them there first
+    set_target_properties (LoopyMSE PROPERTIES INSTALL_RPATH "$ORIGIN")
 endif ()
 
 
@@ -98,6 +102,16 @@ elseif (APPLE)
         include (BundleUtilities)
         fixup_bundle (\"${DIST_DIR}/${APP_NAME}.app\" \"\" \"${sdl2_BINARY_DIR};${sdl2_image_BINARY_DIR};/opt/homebrew/lib;/opt/homebrew/opt/lib;/usr/local/lib\" \"\")
     ")
+else ()
+    # Linux: the README, the default ini and the controller database, and the
+    # SDL libraries this build made (each file and its soname link), so the
+    # program runs without the system's SDL
+    install (DIRECTORY ${ASSETS_DIR}/ DESTINATION ${DIST_DIR})
+    install (FILES
+        $<TARGET_FILE:SDL2> $<TARGET_SONAME_FILE:SDL2>
+        $<TARGET_FILE:SDL2_image> $<TARGET_SONAME_FILE:SDL2_image>
+        DESTINATION ${DIST_DIR}
+    )
 endif ()
 
 # Touch these files as a reminder that no IP is shipped with LoopyMSE
