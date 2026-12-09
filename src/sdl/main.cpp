@@ -551,10 +551,19 @@ std::vector<fs::path> search_paths(fs::path file_path, fs::path cart_path)
 			vec.push_back(cart_path.parent_path() / file_path);
 		}
 		vec.push_back(PREFS_PATH / file_path);
+#ifndef _WIN32
+		// LoopyMSE's own settings folder, beside ours: a BIOS set up for it
+		// serves both (only read, never written)
+		{
+			fs::path prefs = PREFS_PATH;
+			if (!prefs.has_filename()) prefs = prefs.parent_path();	 // the trailing separator
+			vec.push_back(prefs.parent_path() / "LoopyMSE" / file_path);
+		}
+#endif
 		vec.push_back(RESOURCE_PATH / file_path);
 #ifdef __APPLE__
 		// On MacOS, look in the folder containing the .app as well as Resources/ in the bundle
-		// RESOURCE_PATH = ./LoopyMSE.app/Contents/Resources
+		// RESOURCE_PATH = ./LoopyMSE-Gaiden.app/Contents/Resources
 		vec.push_back(RESOURCE_PATH / ".." / ".." / ".." / file_path);
 #endif
 	}
