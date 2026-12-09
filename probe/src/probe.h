@@ -18,7 +18,7 @@
 // SRAM log (src/log.c). Big-endian, byte writes (the SRAM is 8 bits wide).
 //
 //   0x00  "LMPB"
-//   0x04  u16 version (1)
+//   0x04  u16 version: the run (1 or 2, PROBE_RUN)
 //   0x06  u16 records written; bumped after each record is complete
 //   0x08  u8  current phase (PH_*); an automation script waits on it
 //   0x09  u8  flags (LF_*)
@@ -31,12 +31,20 @@
 //   0x24  u32 vertical blanks the probe has counted, at the last phase change
 //   0x28  u8  CPU exception vector (4, 6, 9, 10) if one happened
 //   0x2C  u32 the exception's PC, 0x30 u32 its SR
-//   0x34  u8  the raster test on screen (1-7), else 0
+//   0x34  u8  the raster test on screen (1-10), else 0
 //   0x40  records of PB_REC_SIZE bytes: u8 type, u8 sub, 7 x u16 (a..g)
 // ---------------------------------------------------------------------------
 
+// Which run the ROM makes (Makefile RUN): 1, the first questions (1-5: frame
+// period, raster counters, memory costs, raster artifacts, the mouse); 2,
+// the second (6-10: the VDP's address decoding, blend modes, bitmap VRAM
+// artifacts, DRAM refresh, the raster signal). The log's version is the run.
+#ifndef PROBE_RUN
+#define PROBE_RUN 2
+#endif
+
 #define PB_SRAM_ADDR    0x02000000u
-#define PB_LOG_VERSION  1
+#define PB_LOG_VERSION  PROBE_RUN
 #define PB_HDR_SIZE     0x40u
 #define PB_REC_SIZE     16u
 #define PB_REC_CAP      ((PB_SRAM_SIZE - PB_HDR_SIZE) / PB_REC_SIZE)
@@ -89,6 +97,12 @@ enum {
 	PH_OVF_LEFT = 19,   //     fast left, once a second
 	PH_SCAN_BOTH = 20,  // (e) pad and mouse scan both armed, mouse moving
 	PH_SCAN_MOUSE = 21, //     mouse scan alone, the same motion (control)
+	// Run 2
+	PH_MAP = 30,        // the VDP's address decoding: mirrors, unmapped reads
+	PH_BLEND = 31,      // blend modes 0-7 with each screen on and off
+	PH_REFRESH = 32,    // DRAM refresh: how often, how long
+	PH_RASTER2 = 33,    // bitmap VRAM accesses during the picture; step = test
+	PH_RSIG = 34,       // the raster signal on PA13: waveform, which function
 	PH_DONE = 254,
 };
 
@@ -149,6 +163,47 @@ enum {
                             // frame, b access width, c target hi, d target lo
 #define R_RASTER_CTL  0x62  // sub=line; a..g pixels of the control capture at
                             // x = 16, 48, ... 208 (step 32)
+// Run 2
+#define R_MAP         0x70  // sub=test; a,b candidate address; c base before;
+                            // d value written through the candidate; e base
+                            // after (== d: a mirror); f candidate read after
+                            // a reference read, before the write; g the same
+                            // after the write
+#define R_MAPCTL      0x71  // sub=test; a base read back after writing d to
+                            // the base itself (readable?), b the reference
+                            // value read, c,d base address
+#define R_LATCH       0x72  // sub=test; a,b unmapped address; read after: c a
+                            // VDP read of LATCH_A, d one of LATCH_B, e a VDP
+                            // write of LATCH_W, f the same address just read,
+                            // g a work RAM read (not the VDP)
+#define R_BLEND       0x73  // sub = mode << 4 | screens (0 A+B, 1 A, 2 B,
+                            // 3 none); a line, b..g the capture at
+                            // x = 16, 17, 18, 80, 144, 208
+#define R_REFRESH     0x80  // sub 0: RTCSR RTCNT RTCOR RCR BCR WCR1 WCR3
+#define R_REFRESH_HIST 0x81 // sub=target; a,b c,d e,f (delta, passes) pairs,
+                            // g passes in all; more records for more bins
+#define R_REFRESH_TIMES 0x82 // sub=target; a chunk, b..g ITU1 at the start
+                            // of each slow pass
+#define R_REFRESH_SUM 0x83  // sub=target; a threshold (a pass slower than it
+                            // is slow), b slow passes, c passes, d the usual
+                            // delta, e,f target address
+#define R_RSIG_INFO   0x90  // a PACR1, b PAIOR, c ICR, d IPRA, e PADR, f
+                            // RASTER_DMA_CTRL read back, g IPRD
+#define R_RSIG_SUM    0x91  // sub=mode (0 off, 1 frame, 3 line); a changes,
+                            // b level at the start, c rises, d/e min/max H
+                            // at a rise, f/g min/max V at a rise
+#define R_RSIG_FALL   0x92  // sub=mode; a falls, b/c min/max H, d/e min/max
+                            // V at a fall, f passes, g changes stored
+#define R_RSIG_EDGE   0x93  // sub=mode; a index, b level, c V, d H, then the
+                            // next edge's e level, f V, g H
+#define R_RSIG_FUNC   0x94  // sub = PA13 code (0x10: the signal off); a IRQ1
+                            // interrupts, b DMA transfers, c ITU2 TCLKB
+                            // counts, d PACR1, e CHCR0 after, f DMAOR after,
+                            // g PA13 edges seen as GPIO before (code 0 only)
+
+// Values the latch test reads and writes (decode_probe.py knows them)
+#define LATCH_A 0x5294      // palette C_GREY
+#define LATCH_B 0x7D08      // palette C_RED
 
 // ---------------------------------------------------------------------------
 // log.c
@@ -222,9 +277,15 @@ extern uint16_t irq_ctrl_boot;          // IRQ0_NMI_CTRL as the BIOS left it
 // ---------------------------------------------------------------------------
 
 void TestMemory(void);                  // memcost.c
-void TestRaster(void);                  // raster.c
+void TestRaster(void);                  // raster.c: run 1's tests 1-7
+void TestRaster2(void);                 //   run 2's: 1 (control), 8-10
 int  MouseDetect(void);                 // mouse.c
 void TestMouse(void);
+void TestMap(void);                     // map.c
+void TestBlend(void);                   // blend.c
+void TestRefresh(void);                 // refresh.c
+void TestRasterSignal(void);            // rsig.c
+void ScreenBandOnB(int on);             // screen.c: the BG band on screen B
 
 // Buttons (mouse.c): any mouse or pad button, by the presence bit.
 int  ButtonHeld(void);

@@ -1,8 +1,9 @@
 // Vector table, from Kasami's loopy-homebrew-template (zlib;
 // LICENSE-loopy-template.txt).
 //
-// ALTERED from the original: the probe takes no interrupts at all (SR stays
-// at level 15 from boot/startup.s), so every interrupt vector is a stub, and
+// ALTERED from the original: the probe takes no interrupts (SR stays at level
+// 15 from boot/startup.s) but IRQ1 in the raster signal test (src/rsig.c,
+// irq1Count), so every other interrupt vector is a stub, and
 // the CPU exceptions report themselves into the SRAM log's header
 // (PB_Exception, src/log.c) instead of halting in silence. The exception
 // stubs are from loopy-attorney.
@@ -35,6 +36,9 @@ void exc_illegal(void);
 void exc_slot(void);
 void exc_cpu_address(void);
 void exc_dma_address(void);
+// The raster signal test counts IRQ1 (src/rsig.c); the only interrupt the
+// probe ever lets through, for one frame at a time.
+void irq1Count(void);
 __asm__(
 "	.text\n"
 "	.align 2\n"
@@ -103,9 +107,9 @@ void (* const vector_table[])(void) = {
 	doNothing, doNothing, doNothing, doNothing,
 	doNothing, doNothing, doNothing, doNothing,
 	doNothing, doNothing, doNothing, doNothing,
-/* IRQ and on-chip module interrupts: all masked, never taken */
+/* IRQ and on-chip module interrupts: masked, never taken except IRQ1 */
 	// IRQ0..IRQ7
-	doNothing, doNothing, doNothing, doNothing,
+	doNothing, irq1Count, doNothing, doNothing,
 	doNothing, doNothing, doNothing, doNothing,
 	// DMAC0..DMAC3 (DEI, Reserved)
 	doNothing, RESERVED,

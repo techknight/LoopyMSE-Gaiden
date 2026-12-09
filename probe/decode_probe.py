@@ -31,7 +31,9 @@ PHASES = {
     15: "mouse (c) both held", 16: "mouse (d) calibration right",
     17: "mouse (d) overflow right", 18: "mouse (d) calibration left",
     19: "mouse (d) overflow left", 20: "mouse (e) pad+mouse scan",
-    21: "mouse (e) mouse scan alone", 254: "done",
+    21: "mouse (e) mouse scan alone",
+    30: "VDP address decoding", 31: "blend modes", 32: "DRAM refresh",
+    33: "bitmap VRAM raster tests", 34: "raster signal", 254: "done",
 }
 FLAGS = [(0x01, "done"), (0x02, "mouse present"),
          (0x04, "a finished log was erased on request"),
@@ -50,6 +52,10 @@ R_MEM, R_MEMINFO = 0x40, 0x41
 R_MOUSE_DET, R_MOUSE_SMP, R_MOUSE_DXY = 0x50, 0x51, 0x52
 R_MOUSE_READ, R_MOUSE_SUM = 0x53, 0x54
 R_RASTER, R_RASTER_ACC, R_RASTER_CTL = 0x60, 0x61, 0x62
+# Run 2
+R_MAP, R_MAPCTL, R_LATCH, R_BLEND = 0x70, 0x71, 0x72, 0x73
+R_REFRESH, R_REFRESH_HIST, R_REFRESH_TIMES, R_REFRESH_SUM = 0x80, 0x81, 0x82, 0x83
+R_RSIG_INFO, R_RSIG_SUM, R_RSIG_FALL, R_RSIG_EDGE, R_RSIG_FUNC = 0x90, 0x91, 0x92, 0x93, 0x94
 
 # The hardware reference (Casio Loopy Hardware Megadoc) and the emulator.
 CPU_HZ = 16_000_000
@@ -78,7 +84,31 @@ RASTER_TESTS = {
     5: "OAM write, sprite 127 (parked)",
     6: "tile VRAM read",
     7: "tile VRAM write",
+    8: "bitmap VRAM read, off the picture",
+    9: "bitmap VRAM write, off the picture",
+    10: "bitmap VRAM write, bar 1 (line 120)",
 }
+
+# Run 2, question 6 (src/map.c)
+MAP_TESTS = {
+    1: "OAM + 0x200", 2: "OAM + 0x400", 3: "OAM + 0x800",
+    4: "palette + 0x200", 5: "palette + 0x400", 6: "palette + 0x800",
+    7: "palette at + 0x100000 (A20)", 8: "palette at + 0x200000 (A21)",
+    9: "palette at + 0x300000 (A21 and A20)", 10: "BM_SCROLLX[3] at + 0x100000",
+    11: "bitmap VRAM at + 0x20000 (A17)", 12: "bitmap VRAM at + 0x100000",
+    13: "tile VRAM at + 0x100000",
+}
+LATCH_A, LATCH_B, LATCH_W = 0x5294, 0x7D08, 0x7C0F   # map.c, screen.c's palette
+
+# Run 2, question 8 (src/blend.c): what each capture point shows. Line 120:
+# screen A's bars (opaque) over screen B's backdrop; line 190: screen B's BG
+# band (entries 0x21-0x23, pattern (x + 6) % 3 + 1) over screen A's backdrop.
+BACKDROP_B_TEST = rgb(3, 5, 7)
+BG_COLOURS = {1: rgb(6, 20, 6), 2: rgb(12, 28, 12), 3: rgb(24, 31, 24)}
+BLEND_XS = (16, 17, 18, 80, 144, 208)
+BLEND_SCREENS = {0: "A+B", 1: "A only", 2: "B only", 3: "neither"}
+BLEND_MODES = {0: "add", 1: "add, halved", 2: "A only", 3: "hi-res interleave",
+               4: "B over A", 5: "A over B", 6: "invalid 6", 7: "invalid 7"}
 
 MEM_PROBES = {
     1: "nop x16, code in on-chip RAM", 2: "nop x32, code in on-chip RAM",
@@ -182,8 +212,12 @@ def header(log):
           + (" (16-bit words were swapped; read swapped back)" if log["swapped"] else ""))
     if log["at"]:
         print(f"  (the log starts at offset 0x{log['at']:X} of the file)")
-    if log["version"] != 1:
-        print(f"  WARNING: this decoder knows version 1, the log is {log['version']}")
+    if log["version"] not in (1, 2):
+        print(f"  WARNING: this decoder knows versions 1 and 2 (the runs), the log is "
+              f"{log['version']}")
+    else:
+        print(f"  run {log['version']}: questions "
+              + ("1-5" if log["version"] == 1 else "6-10"))
     if "truncated" in log:
         print(f"  the file ends after record {log['truncated']}")
     print(f"  built {log['date']} {log['time']}; phase reached: {log['phase']} "
@@ -470,9 +504,18 @@ def q3_mem(log):
 
 def q4_raster(log):
     print("\n== Q4: display artifacts from VDP accesses during the picture ==")
+    raster_report(log, 4, 6, "raster artifacts")
+
+
+def q7_bitmap(log):
+    print("\n== Q7: display artifacts from bitmap VRAM accesses during the picture ==")
+    raster_report(log, 7, 33, "bitmap VRAM artifacts")
+
+
+def raster_report(log, q, phase, what):
     recs = of(log, R_RASTER)
     if not recs:
-        return not_reached(log, 6, 4, "raster artifacts")
+        return not_reached(log, phase, q, what)
     ctl = dict(of(log, R_RASTER_CTL))
     capture_ok = None
     if 120 in ctl:
@@ -511,11 +554,11 @@ def q4_raster(log):
         elif total:
             seen.append(f"test {n} ({RASTER_TESTS.get(n, '?')}): {total} pixels")
     if capture_ok is False:
-        verdict(4, "the capture did not return the expected picture; see the photographs")
+        verdict(q, "the capture did not return the expected picture; see the photographs")
     elif seen:
-        verdict(4, "the capture saw artifacts in " + "; ".join(seen))
+        verdict(q, "the capture saw artifacts in " + "; ".join(seen))
     else:
-        verdict(4, "capture did not see any artifacts in any test; compare the photographs")
+        verdict(q, "capture did not see any artifacts in any test; compare the photographs")
 
 
 def stable_bits(values):
@@ -684,6 +727,249 @@ def q5_mouse(log):
             verdict(5, f"counts accumulate with both scans armed ({both} against {alone})")
 
 
+# ---------------------------------------------------------------- run 2
+
+def q6_map(log):
+    print("\n== Q6: the VDP's address decoding ==")
+    maps = dict(of(log, R_MAP))
+    ctls = dict(of(log, R_MAPCTL))
+    if not maps:
+        return not_reached(log, 30, 6, "address decoding")
+    print("  writes through each candidate, then the base read back "
+          f"(reads of a candidate follow a read of {LATCH_A:04X})")
+    result = {}
+    for n in sorted(maps):
+        v = maps[n]
+        cand, before, written, after, r1, r2 = u32(v[0], v[1]), v[2], v[3], v[4], v[5], v[6]
+        readable = ctls[n][0] if n in ctls else None
+        base = u32(ctls[n][2], ctls[n][3]) if n in ctls else 0
+        if readable is not None and readable != written:
+            kind = "unknown (the base does not read back a write)"
+        elif after == written and before != written:
+            kind = "MIRROR"
+        else:
+            kind = "not a mirror"
+        result[n] = kind
+        def what(r):
+            return ("the latch" if r == LATCH_A else f"{r:04X}")
+        print(f"  {n:2}. {MAP_TESTS.get(n, '?'):38} {cand:08X} -> base {base:08X}: "
+              f"{before:04X}, wrote {written:04X}, base now {after:04X}: {kind}; "
+              f"candidate read {what(r1)} before, {what(r2)} after")
+    lat = of(log, R_LATCH)
+    latch_all = bool(lat)
+    if lat:
+        print(f"  unmapped reads (after: a read of {LATCH_A:04X}, one of {LATCH_B:04X}, a write "
+              f"of {LATCH_W:04X}, the same address, a work RAM read):")
+    for n, v in lat:
+        addr = u32(v[0], v[1])
+        a, b, w, again, dram = v[2], v[3], v[4], v[5], v[6]
+        ok = a == LATCH_A and b == LATCH_B
+        latch_all = latch_all and ok
+        print(f"    {addr:08X}: {a:04X} {b:04X} {w:04X} {again:04X} {dram:04X}"
+              + ("  (the latch: the last VDP read" + (" and write" if w == LATCH_W else "") +
+                 ")" if ok else ""))
+
+    def mirrors(ids):
+        kinds = [result[i] for i in ids if i in result]
+        if not kinds:
+            return "no data"
+        if all(k == "MIRROR" for k in kinds):
+            return "mirrored"
+        if all(k == "not a mirror" for k in kinds):
+            return "not mirrored"
+        return ", ".join(f"{MAP_TESTS[i]}: {result[i]}" for i in ids if i in result)
+    verdict(6, f"OAM + 0x200/0x400/0x800: {mirrors((1, 2, 3))}; "
+               f"palette + 0x200/0x400/0x800: {mirrors((4, 5, 6))}")
+    verdict(6, f"A21-A20 (0x0C1-0x0C3xxxxx): {mirrors((7, 8, 9, 10, 12, 13))} "
+               "(reference: mirrored)")
+    verdict(6, f"bitmap VRAM at 0x0C020000 (A17): {mirrors((11,))} (reference: mirrored)")
+    if lat:
+        verdict(6, "unmapped VDP reads return the last value the VDP read (reference)"
+                if latch_all else "unmapped VDP reads do not return the latch: see the values")
+
+
+def blend_model(mode, screens, line):
+    """What the emulator draws at the capture points (src/video/render.cpp),
+    since it follows the consoles' answers: a switched-off top screen is
+    transparent in modes 4 and 5, and mode 3's capture takes screen B."""
+    a_on = screens in (0, 1)
+    b_on = screens in (0, 2)
+    out = []
+    for x in BLEND_XS:
+        if line == 120:
+            a_pix, a_col = True, BARS[x // 32]
+            b_pix, b_col = False, BACKDROP_B_TEST
+        else:
+            a_pix, a_col = False, BACKDROP
+            b_pix, b_col = True, BG_COLOURS[(x % 8 + 6) % 3 + 1]
+        a = a_col if a_on else 0
+        b = b_col if b_on else 0
+        ch = lambda c, s: (c >> s) & 31
+        if mode in (0, 1):
+            vals = []
+            for s in (10, 5, 0):
+                t = ch(a, s) + ch(b, s)
+                if mode == 1:
+                    t >>= 1
+                vals.append(min(t, 31))
+            out.append(rgb(*vals))
+        elif mode == 2:
+            out.append(a)
+        elif mode == 3:
+            out.append(b)
+        elif mode == 4:
+            out.append(b if b_on and b_pix else a)
+        elif mode == 5:
+            out.append(a if a_on and a_pix else b)
+        else:
+            out.append(0)
+    return out
+
+
+def q8_blend(log):
+    print("\n== Q8: blend modes with each screen on and off ==")
+    recs = of(log, R_BLEND)
+    if not recs:
+        return not_reached(log, 31, 8, "blend modes")
+    print("  line 120: A's bars over B's backdrop; line 190: B's BG band over A's backdrop;")
+    print(f"  points x = {', '.join(str(x) for x in BLEND_XS)}; '=' the emulator draws the same")
+    differ = {}
+    for sub, v in recs:
+        mode, screens, line = sub >> 4, sub & 15, v[0]
+        got = [c & 0x7FFF for c in v[1:7]]
+        want = blend_model(mode, screens, line)
+        same = got == want
+        if not same:
+            differ.setdefault(mode, []).append((screens, line))
+        print(f"  mode {mode} ({BLEND_MODES[mode]:17}) {BLEND_SCREENS[screens]:7} line {line}: "
+              + " ".join(f"{c:04X}" for c in got)
+              + ("  =" if same else "  emulator: " + " ".join(f"{c:04X}" for c in want)))
+    for mode in range(8):
+        if mode in differ:
+            cases = ", ".join(f"{BLEND_SCREENS[s]} line {l}" for s, l in differ[mode])
+            verdict(8, f"mode {mode} ({BLEND_MODES[mode]}) differs from the emulator: {cases}")
+    if not differ:
+        verdict(8, "every mode matches the emulator")
+    else:
+        verdict(8, f"modes matching the emulator: "
+                   + (", ".join(str(m) for m in range(8) if m not in differ) or "none"))
+
+
+REFRESH_TARGETS = {1: "work RAM", 2: "cartridge ROM", 3: "on-chip RAM"}
+RTCSR_DIV = {0: None, 1: 2, 2: 8, 3: 32, 4: 128, 5: 512, 6: 2048, 7: 4096}
+
+
+def q9_refresh(log):
+    print("\n== Q9: DRAM refresh ==")
+    regs = of(log, R_REFRESH)
+    if not regs:
+        return not_reached(log, 32, 9, "DRAM refresh")
+    rtcsr, rtcnt, rtcor, rcr, bcr, wcr1, wcr3 = regs[0][1]
+    div = RTCSR_DIV.get((rtcsr >> 3) & 7)
+    print(f"  RTCSR {rtcsr:04X} RTCNT {rtcnt:04X} RTCOR {rtcor:04X} RCR {rcr:04X} "
+          f"BCR {bcr:04X} WCR1 {wcr1:04X} WCR3 {wcr3:04X}")
+    expect = None
+    if div:
+        expect = (rtcor & 0xFF) * div
+        print(f"  refresh request every RTCOR x clock = {rtcor & 0xFF} x phi/{div} = "
+              f"{expect} cycles (+1 count if RTCOR is reached inclusively)")
+    else:
+        print("  the refresh counter's clock is stopped (RTCSR CKS = 0)")
+    usual = {}
+    for t in sorted(set(s for s, _ in of(log, R_REFRESH_HIST))):
+        bins = {}
+        passes = 0
+        for _, v in of(log, R_REFRESH_HIST, t):
+            for i in range(0, 6, 2):
+                if v[i] != 0xFFFF:
+                    bins[v[i]] = v[i + 1]
+            passes = v[6]
+        u = max(bins, key=bins.get)
+        usual[t] = u
+        slow = {b: c for b, c in bins.items() if b > u}
+        extra = sum((b - u) * c for b, c in slow.items())
+        print(f"  {REFRESH_TARGETS.get(t, t)}: {passes} passes of 8 reads; usual {u} cycles; "
+              f"slower: {sum(slow.values())} passes "
+              + (", ".join(f"+{b - u} x{c}" for b, c in sorted(slow.items())) or "none")
+              + f"; {extra} extra cycles in all")
+        times = []
+        for _, v in sorted(of(log, R_REFRESH_TIMES, t), key=lambda r: r[1][0]):
+            times += [x for x in v[1:7]]
+        sums = dict(of(log, R_REFRESH_SUM))
+        found = sums[t][1] if t in sums else 0
+        times = [x for x in times[:min(len(times), found)]]
+        if len(times) >= 3:
+            gaps = [(b - a) & 0xFFFF for a, b in zip(times, times[1:])]
+            print(f"    slow passes start {len(times)} times logged; spacing: "
+                  + " ".join(str(g) for g in gaps[:16]) + (" ..." if len(gaps) > 16 else ""))
+            g = sorted(gaps)
+            print(f"    spacing: smallest {g[0]}, median {g[len(g) // 2]} cycles")
+    if 1 in usual and 3 in usual:
+        per = 1 + (usual[1] - usual[3]) / 8
+        print(f"  a work RAM read costs {per:.2f} cycles when no refresh lands "
+              f"(on-chip read taken as 1)")
+    # Slow passes beyond the on-chip control's (which no refresh can slow)
+    sums = dict(of(log, R_REFRESH_SUM))
+    control = sums[3][1] if 3 in sums else 0
+    for t, name in ((1, "work RAM"), (2, "cartridge ROM")):
+        if t not in sums:
+            continue
+        slow, passes = sums[t][1], sums[t][2]
+        hits = slow - control
+        if hits > passes // 200:
+            verdict(9, f"{name}: {hits} of {passes} passes ({100 * hits / passes:.1f}%) slowed "
+                       f"beyond the on-chip control's {control}: a refresh holds it up"
+                       + (f" (refresh every {expect} cycles by the registers)"
+                          if expect and t == 1 else ""))
+        else:
+            verdict(9, f"{name}: {slow} slow passes of {passes} (the on-chip control: "
+                       f"{control}): no refresh stalls seen")
+
+
+def q10_rsig(log):
+    print("\n== Q10: the raster signal on PA13 ==")
+    info = of(log, R_RSIG_INFO)
+    if not info:
+        return not_reached(log, 34, 10, "raster signal")
+    pacr1, paior, icr, ipra, padr, ctrl, iprd = info[0][1]
+    code = (pacr1 >> 10) & 3
+    print(f"  as the BIOS left them: PACR1 {pacr1:04X} (PA13 code {code >> 1}{code & 1}), "
+          f"PAIOR {paior:04X}, ICR {icr:04X}, IPRA {ipra:04X}, IPRD {iprd:04X}, "
+          f"PADR {padr:04X}, RASTER_DMA_CTRL reads {ctrl:04X}")
+    names = {0: "off", 1: "per frame", 3: "per line"}
+    for mode, v in of(log, R_RSIG_SUM):
+        changes, start, rises, rh0, rh1, rv0, rv1 = v
+        fall = dict(of(log, R_RSIG_FALL)).get(mode)
+        line = f"  signal {names.get(mode, mode)}: {changes} changes of PA13 (level {start} at the start)"
+        if rises:
+            line += f"; {rises} rises at H {rh0:03X}-{rh1:03X}, V {rv0:03X}-{rv1:03X}"
+        if fall and fall[0]:
+            line += f"; {fall[0]} falls at H {fall[1]:03X}-{fall[2]:03X}, V {fall[3]:03X}-{fall[4]:03X}"
+        print(line)
+        for _, e in of(log, R_RSIG_EDGE, mode):
+            print(f"    edge {e[0]}: level {e[1]} at V {e[2]:03X} H {e[3]:03X}; "
+                  f"edge {e[0] + 1}: level {e[4]} at V {e[5]:03X} H {e[6]:03X}")
+    funcs = of(log, R_RSIG_FUNC)
+    found = {}
+    for sub, v in funcs:
+        c, off = sub & 3, bool(sub & 0x10)
+        irq, dma, tclk, used, chcr, dmaor = v[0], v[1], v[2], v[3], v[4], v[5]
+        print(f"  PA13 code {c >> 1}{c & 1}" + (" (signal off)" if off else "") +
+              f": IRQ1 {irq}, DMA {dma} transfers, ITU2 TCLKB {tclk}; "
+              f"PACR1 {used:04X}, CHCR0 after {chcr:04X}, DMAOR {dmaor:04X}")
+        if not off:
+            hits = [n for n, k in (("IRQ1", irq), ("DREQ0", dma), ("TCLKB", tclk)) if k >= 100]
+            found[c] = hits
+    if found:
+        verdict(10, "; ".join(f"code {c >> 1}{c & 1}: " + (" and ".join(h) if h else "none")
+                              for c, h in sorted(found.items())))
+    sums = dict(of(log, R_RSIG_SUM))
+    if 3 in sums:
+        verdict(10, f"as a port bit, per line: {sums[3][0]} changes in about 1.2 frames"
+                    + (" (the signal reaches PA13)" if sums[3][0] else
+                       " (nothing seen on PA13)"))
+
+
 def dump(log):
     print("\n== all records ==")
     for i, (t, s, v) in enumerate(log["recs"]):
@@ -701,11 +987,18 @@ def main():
         sys.stdout = open(args.output, "w", encoding="utf-8", newline="\n")
     log = load(args.sav)
     header(log)
-    q1_frame(log)
-    q2_hv(log)
-    q3_mem(log)
-    q4_raster(log)
-    q5_mouse(log)
+    if log["version"] == 2:
+        q6_map(log)
+        q7_bitmap(log)
+        q8_blend(log)
+        q9_refresh(log)
+        q10_rsig(log)
+    else:
+        q1_frame(log)
+        q2_hv(log)
+        q3_mem(log)
+        q4_raster(log)
+        q5_mouse(log)
     print("\n== verdicts ==")
     for v in verdicts:
         print("  " + v)

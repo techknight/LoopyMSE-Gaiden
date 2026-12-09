@@ -105,6 +105,25 @@ Based on LoopyMSE 0.5.3.
   and saturating counters (see Mouse), and raster artifacts: palette, OAM
   and tile VRAM accesses while a line is drawn disturb the picture as they
   do on a console (`video.raster_artifacts`, on by default).
+- A second run (questions 6-10, `RUN=2`, the default build) and its results
+  from a console. From them:
+  - The VDP ignores A21-A20: 0x0C0xxxxx repeats at 0x0C1xxxxx-0x0C3xxxxx.
+    A read of an address it does not decode returns its data latch, the last
+    16-bit value read or written in its space, instead of 0; writes there
+    (past the end of OAM or the palette, as Lupiton and the Magical Shop make)
+    do nothing.
+  - Blend modes 4 and 5 show the other screen where the top one is switched
+    off (it was drawn black); in mode 3 the scanline capture takes screen B.
+  - The raster signal (RASTER_DMA_CTRL) does what PACR1 makes of the PA13 pin:
+    IRQ1 (code 01), DREQ0 (11, the BIOS's setting, so it requests DMA rather
+    than an interrupt), TCLKB (10, not emulated), or a port bit (00) that
+    reads the signal's level (high from just before each line's pixels, or
+    through the picture). It raised IRQ1 whatever the code.
+  - Console timing model: a DRAM refresh every RTCOR counts of its clock (244
+    cycles as the BIOS sets it) holds work RAM up for 4 cycles while the CPU
+    works in it; cartridge ROM is not held up.
+  - Bitmap VRAM reads and writes during the picture disturb nothing (as
+    emulated).
 
 ### Fixes
 - The save file keeps the ROM's whole name: a ROM called

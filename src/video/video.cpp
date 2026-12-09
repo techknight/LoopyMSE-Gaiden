@@ -5,6 +5,7 @@
 #include <core/memory.h>
 #include <core/sh2/peripherals/sh2_dmac.h>
 #include <core/sh2/peripherals/sh2_intc.h>
+#include <core/sh2/peripherals/sh2_pfc.h>
 #include <core/sh2/sh2_local.h>
 #include <core/timing.h>
 #include <log/log.h>
@@ -15,6 +16,7 @@
 #include <cstring>
 #include <fstream>
 #include <limits>
+#include <set>
 #include <stdexcept>
 
 #include "video/render.h"
@@ -389,11 +391,64 @@ static void irq2_source_done(int source)
 	}
 }
 
-//The raster DMA signal (on the CPU's PA13/IRQ1/DREQ0 pin) falls when the
-//active picture ends: once a frame, or after every visible line
+//The raster DMA signal drives the CPU's PA13 pin, which PACR1 makes a port bit
+//(code 00), IRQ1 (01), TCLKB (10) or DREQ0 (11, as the BIOS sets it), measured
+//with LoopyProbe run 2. It falls when the active picture ends: once a frame,
+//or after every visible line; IRQ1 and DREQ0 take that edge.
 static void raster_signal()
 {
-	pulse_irq(SH2::OCPM::INTC::IRQ::IRQ1);
+	switch (SH2::OCPM::PFC::pa13_function())
+	{
+	case 1:
+		pulse_irq(SH2::OCPM::INTC::IRQ::IRQ1);
+		break;
+	case 3:
+		SH2::OCPM::DMAC::pulse_dreq(SH2::OCPM::DMAC::DREQ::External);
+		break;
+	default:
+		//A port bit (raster_signal_level), or TCLKB: an ITU channel counting
+		//TCLKB is not emulated (it reports itself)
+		break;
+	}
+}
+
+void set_data_latch(uint16_t value)
+{
+	vdp.data_latch = value;
+}
+
+uint16_t data_latch()
+{
+	return vdp.data_latch;
+}
+
+//A read of an address inside a VDP register block that nothing answers: the
+//data latch, as at any address the VDP does not decode. Reported once per
+//address, since a program rarely means it.
+static uint16_t undecoded_read16(const char* block, uint32_t addr)
+{
+	static std::set<uint32_t> reported;
+	if (reported.insert(addr & 0xFFFFF).second)
+	{
+		Log::warn(
+			"[Video] read16 of %s address %03X, which nothing answers: the last data on the VDP's bus (%04X)", block,
+			addr & 0xFFF, vdp.data_latch
+		);
+	}
+	return vdp.data_latch;
+}
+
+bool raster_signal_level()
+{
+	//Idle high while off. Per frame: high through the picture, from VCOUNT
+	//becoming 0 until it goes negative. Per line: high from just before each
+	//visible line's pixels (HCOUNT 0x1EC, about 80 VDP cycles early) until
+	//VCOUNT counts up at their end.
+	if (!vdp.sync_irq_ctrl.irq1_enable) return true;
+	bool in_picture = vdp.vcount < vdp.visible_scanlines;
+	if (vdp.sync_irq_ctrl.irq1_source == 0) return in_picture;
+	uint16_t h = current_hcount();
+	return in_picture && (h <= 0x101 || h >= 0x1EC);
 }
 
 static void vsync_start()
@@ -910,8 +965,7 @@ uint16_t bitmap_reg_read16(uint32_t addr)
 	case 0x050:
 		return layer->buffer_ctrl;
 	default:
-		Log::unimplemented("[Video] read16 bitmap register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the bitmap register block", addr);
 	}
 }
 
@@ -1007,8 +1061,7 @@ uint16_t ctrl_read16(uint32_t addr)
 	case 0x004:
 		return vdp.vcount;
 	default:
-		Log::unimplemented("[Video] read16 control register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the control register block", addr);
 	}
 }
 
@@ -1124,8 +1177,7 @@ uint16_t bgobj_read16(uint32_t addr)
 	case 0x020:
 		return vdp.tilebase;
 	default:
-		Log::unimplemented("[Video] read16 BG/OBJ register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the BG/OBJ register block", addr);
 	}
 }
 
@@ -1259,8 +1311,7 @@ uint16_t display_read16(uint32_t addr)
 	case 0x00A:
 		return vdp.capture_ctrl_raw;
 	default:
-		Log::unimplemented("[Video] read16 display register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the display register block", addr);
 	}
 }
 
@@ -1389,8 +1440,7 @@ uint16_t irq_read16(uint32_t addr)
 	case 0x004:
 		return vdp.irq0_vcmp;
 	default:
-		Log::unimplemented("[Video] read16 IRQ register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the IRQ register block", addr);
 	}
 }
 
@@ -1452,8 +1502,7 @@ uint16_t dma_ctrl_read16(uint32_t addr)
 	case 0x004:
 		return vdp.dma_value;
 	default:
-		Log::unimplemented("[Video] read16 DMA control register %03X", addr & 0xFFF);
-		return 0;
+		return undecoded_read16("the DMA control register block", addr);
 	}
 }
 

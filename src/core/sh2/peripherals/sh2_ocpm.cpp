@@ -41,6 +41,17 @@ constexpr static int BSC_START = 0xFA0;
 constexpr static int BSC_END = 0xFB4;
 static uint16_t bsc[(BSC_END - BSC_START) / 2];
 
+int refresh_period_cycles()
+{
+	//RTCSR (0xFAE) bits 5-3 pick the refresh counter's clock; a refresh is
+	//requested every RTCOR (0xFB2) counts. The low bytes hold the values (the
+	//high bytes of a write are its password).
+	static const int divide[8] = {0, 2, 8, 32, 128, 512, 2048, 4096};
+	int div = divide[(bsc[(0xFAE - BSC_START) / 2] >> 3) & 7];
+	int rtcor = bsc[(0xFB2 - BSC_START) / 2] & 0xFF;
+	return div * rtcor;
+}
+
 uint8_t io_read8(uint32_t addr)
 {
 	addr = (addr & 0x1FF) + 0xE00;

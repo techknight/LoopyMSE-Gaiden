@@ -18,6 +18,14 @@
 //   6  tile VRAM read, the last word (unused)
 //   7  tile VRAM write, the same word
 //
+// and in the second run (question 7: does bitmap VRAM, which the screen code
+// writes at any time as if it were dual-ported, disturb the picture too?),
+// after the control:
+//
+//   8  bitmap VRAM read, the last word (off the picture)
+//   9  bitmap VRAM write, the same word
+//  10  bitmap VRAM write, a word bar 1 shows (line 120)
+//
 // The VDP's scanline capture (CAPTURE_CTRL mode 0: the displayed output,
 // 15bpp) takes one line a frame while the accesses run: lines 60 (text and
 // backdrop), 120 (the bars), 190 (the BG band) and 211 (the sprites), four
@@ -37,8 +45,9 @@ ACC_DECL(none);
 ACC_DECL(wr);
 ACC_DECL(rd);
 
-#define TESTS 7
+#define TESTS 10
 #define CAP_FRAMES 4
+#define BAR1_WORD ((120 * SCR_W + 40) / 2)  // two pixels of bar 1, line 120
 
 static const uint8_t cap_lines[4] = { 60, 120, 190, 211 };
 static uint16_t control[4][256];
@@ -57,6 +66,9 @@ static const struct Test tests[TESTS] = {
 	{ "OAM WRITE, SPRITE 127", 1, (volatile uint16_t *) &VDP.OAM[127] + 1 },
 	{ "TILE VRAM READ", 2, &VDP.TILE_VRAM[OBJ_TILE_WORD] },
 	{ "TILE VRAM WRITE", 1, &VDP.TILE_VRAM[OBJ_TILE_WORD] },
+	{ "BITMAP VRAM READ, OFF SCREEN", 2, &VDP.BITMAP_VRAM[0xFFFF] },
+	{ "BITMAP VRAM WRITE, OFF SCREEN", 1, &VDP.BITMAP_VRAM[0xFFFF] },
+	{ "BITMAP VRAM WRITE, BAR 1", 1, &VDP.BITMAP_VRAM[BAR1_WORD] },
 };
 
 static Access Place(int kind)
@@ -69,7 +81,7 @@ static Access Place(int kind)
 	return (Access) (void *) ONCHIP_FREE;
 }
 
-static void RunTest(int n)
+static void RunTest(int n, int of, int count)
 {
 	const struct Test *t = &tests[n - 1];
 	Access acc = Place(t->kind);
@@ -80,7 +92,10 @@ static void RunTest(int n)
 	LogStep(STEP_MEASURE);
 	LogTest((uint8_t) n);
 	Title("RASTER ARTIFACTS");
-	Textf(TEXT_X, ROW(1), 2, C_YELLOW, "TEST %d OF %d", n, TESTS);
+	if (of == n && count == TESTS - 3)
+		Textf(TEXT_X, ROW(1), 2, C_YELLOW, "TEST %d OF %d", n, count);
+	else
+		Textf(TEXT_X, ROW(1), 2, C_YELLOW, "TEST %d (%d OF %d)", n, of, count);
 	Line(3, C_INK, "%s", t->name);
 	Line(4, C_GREY, "CAPTURING LINES 60 120 190 211");
 	Present();
@@ -162,6 +177,15 @@ void TestRaster(void)
 {
 	int n;
 
-	for (n = 1; n <= TESTS; ++n)
-		RunTest(n);
+	for (n = 1; n <= 7; ++n)
+		RunTest(n, n, 7);
+}
+
+void TestRaster2(void)
+{
+	static const int run[] = { 1, 8, 9, 10 };
+	int i;
+
+	for (i = 0; i < 4; ++i)
+		RunTest(run[i], i + 1, 4);
 }

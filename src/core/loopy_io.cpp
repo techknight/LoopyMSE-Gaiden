@@ -193,8 +193,9 @@ static uint16_t read16_impl(uint32_t addr)
 		}
 		return 0;
 	default:
+		//Nothing answers: the last data on the VDP's bus, as anywhere in its space
 		Log::warn("[IO] unmapped read16 %08X", addr);
-		return 0;
+		return Video::data_latch();
 	}
 }
 
